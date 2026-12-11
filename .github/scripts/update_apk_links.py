@@ -51,7 +51,7 @@ def fetch_latest_release(repo: str) -> dict:
         with urllib.request.urlopen(req, timeout=20) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{repo}: HTTP {e.代码} {e.reason}")
+        raise RuntimeError(f"{repo}: HTTP {e.code} {e.reason}")
     except urllib.error.URLError as e:
         raise RuntimeError(f"{repo}: 网络错误 {e.reason}")
 
@@ -64,7 +64,7 @@ def render_block(key: str, cfg: dict, release: dict) -> str:
     tag = release.get("tag_name", "")
     apks = [
         a for a in release.get("assets", [])
-        if re.搜索(cfg["apk_pattern"], a.get("name", ""), re.I)
+        if re.search(cfg["apk_pattern"], a.get("name", ""), re.I)
     ]
     if not apks:
         raise RuntimeError(f"{cfg['repo']}: 最新 Release {tag} 无 APK 资产")
@@ -78,7 +78,7 @@ def render_block(key: str, cfg: dict, release: dict) -> str:
         url = build_url(prefix, cfg["repo"], tag, name)
         lines.append(
             f'    <a href="{url}" class="download-btn">'
-            f'<i class="fas fa-download"></i> {标签}</a>'
+            f'<i class="fas fa-download"></i> {label}</a>'
         )
     lines.append(
         f'    <a href="https://github.com/{cfg["repo"]}/releases/tag/{tag}" '
