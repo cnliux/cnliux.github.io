@@ -143,6 +143,17 @@
             margin-right: 8px;
         }
 
+        /* 由 Actions 脚本渲染的版本信息 */
+        .apk-version {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .apk-version b {
+            color: var(--primary-color);
+        }
+
         .source-list {
             list-style: none;
             margin: 20px 0;
@@ -354,21 +365,29 @@
                 <div class="card">
                     <h2>聚合视频手机/TV版本</h2>
                     <p>一款功能强大的电视点播直播应用，支持多种设备和系统。</p>
+                    <!-- APK_BLOCK:tvbox:START -->
+                    <p class="apk-version">当前版本：<b>v1.0.100</b>（juhe-video-v1.0.100.apk）</p>
                     <div class="download-links">
                         <a href="https://cors.isteed.cc/github.com/cnliux/tvbox/releases/download/v1.0.100/juhe-video-v1.0.100.apk" class="download-btn"><i class="fas fa-download"></i> 官方下载</a>
-                        <a href="https://ghfast.top/https://github.com/cnliux/tvbox/releases/download/v1.0.100/juhe-video-v1.0.100.apk" class="download-btn"><i class="fas fa-cloud-download-alt"></i> 镜像下载</a>
-                        <a href="https://ghfile.geekertao.top/https://github.com/cnliux/tvbox/releases/download/v1.0.100/juhe-video-v1.0.100.apk" class="download-btn"><i class="fas fa-code-branch"></i> GitHub下载</a>
+                        <a href="https://ghfast.top/cnliux/tvbox/releases/download/v1.0.100/juhe-video-v1.0.100.apk" class="download-btn"><i class="fas fa-cloud-download-alt"></i> 镜像下载</a>
+                        <a href="https://ghfile.geekertao.top/cnliux/tvbox/releases/download/v1.0.100/juhe-video-v1.0.100.apk" class="download-btn"><i class="fas fa-code-branch"></i> GitHub下载</a>
+                        <a href="https://github.com/cnliux/tvbox/releases/tag/v1.0.100" class="download-btn"><i class="fas fa-external-link-alt"></i> 发布页</a>
                     </div>
+                    <!-- APK_BLOCK:tvbox:END -->
                 </div>
 
                 <div class="card">
                     <h2>小霸王TV</h2>
                     <p>在 Android TV / 电视盒子上，在线红白机/街机/SFC/GBA/MD 游戏。</p>
+                    <!-- APK_BLOCK:xbw:START -->
+                    <p class="apk-version">当前版本：<b>v0.0.19</b>（app-release.apk）</p>
                     <div class="download-links">
-                        <a href="https://ghfast.top/https://github.com/cnliux/xbw/releases/download/v0.0.19/app-release.apk" class="download-btn"><i class="fas fa-download"></i> 官方下载</a>
-                        <a href="https://gh.h233.eu.org/https://github.com/cnliux/xbw/releases/download/v0.0.19/app-release.apk" class="download-btn"><i class="fas fa-cloud-download-alt"></i> 镜像下载</a>
-                        <a href="https://ghproxy.it/https://github.com/cnliux/xbw/releases/download/v0.0.19/app-release.apk" class="download-btn"><i class="fas fa-code-branch"></i> GitHub下载</a>
+                        <a href="https://ghfast.top/cnliux/xbw/releases/download/v0.0.19/app-release.apk" class="download-btn"><i class="fas fa-download"></i> 官方下载</a>
+                        <a href="https://gh.h233.eu.org/cnliux/xbw/releases/download/v0.0.19/app-release.apk" class="download-btn"><i class="fas fa-cloud-download-alt"></i> 镜像下载</a>
+                        <a href="https://ghproxy.it/cnliux/xbw/releases/download/v0.0.19/app-release.apk" class="download-btn"><i class="fas fa-code-branch"></i> GitHub下载</a>
+                        <a href="https://github.com/cnliux/xbw/releases/tag/v0.0.19" class="download-btn"><i class="fas fa-external-link-alt"></i> 发布页</a>
                     </div>
+                    <!-- APK_BLOCK:xbw:END -->
                 </div>
 
                 <div class="tool-card">
@@ -386,6 +405,7 @@
                     <h2>TVBox订阅源【停止服务】</h2>
                     <p>一键复制TVBox订阅源，轻松获取最新直播频道列表。</p>
                     <ul class="source-list">
+                    </ul>
                 </div>
             </div>
 
