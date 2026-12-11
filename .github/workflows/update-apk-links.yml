@@ -2,24 +2,39 @@ name: 更新 APK 下载链接
 
 on:
   schedule:
-    # 每天 UTC 02:00（北京时间 10:00）检测一次
+    # 每天 UTC 02:00（北京时间 10:00）自动检测
     - cron: '0 2 * * *'
-  workflow_dispatch: {}   # 支持手动触发
+  workflow_dispatch: {}   # 支持在 Actions 页面手动触发
 
 permissions:
-  contents: write          # 需要提交改动
+  contents: write          # 需要写权限才能提交改动
 
 jobs:
   update:
     runs-on: ubuntu-latest
+
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: 设置 Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+
+      - name: 调试——列出仓库文件
+        run: |
+          echo "工作目录: $(pwd)"
+          echo "--- 仓库根目录 ---"
+          ls -la
+          echo "--- scripts 目录 ---"
+          ls -la scripts || echo "scripts 目录不存在！"
+          echo "--- 目标脚本 ---"
+          test -f scripts/update_apk_links.py \
+            && echo "✅ scripts/update_apk_links.py 存在" \
+            || echo "❌ scripts/update_apk_links.py 不存在"
 
       - name: 运行检测并替换
         id: updater
@@ -36,3 +51,7 @@ jobs:
           git add index.html
           git commit -m "chore: 自动更新 APK 下载链接"
           git push
+
+      - name: 无改动时提示
+        if: steps.updater.outputs.changed != 'true'
+        run: echo "没有检测到新版本，跳过提交。"
