@@ -94,13 +94,13 @@ def replace_block(html: str, key: str, new_block: str) -> str:
         rf"<!-- APK_BLOCK:{key}:START -->.*?<!-- APK_BLOCK:{key}:END -->",
         re.S,
     )
-    if not pattern.搜索(html):
+    if not pattern.search(html):
         raise RuntimeError(f"HTML 中找不到 {key} 的标记块，请先插入占位标记")
     return pattern.sub(new_block, html)
 
 
 def main():
-    with 打开(HTML_FILE, "r", encoding="utf-8") as f:
+    with open(HTML_FILE, "r", encoding="utf-8") as f:
         html = f.read()
 
     changed = False
@@ -112,7 +112,7 @@ def main():
             continue
 
         new_block = render_block(key, cfg, release)
-        old_match = re.搜索(
+        old_match = re.search(
             rf"<!-- APK_BLOCK:{key}:START -->.*?<!-- APK_BLOCK:{key}:END -->",
             html, re.S,
         )
@@ -125,12 +125,12 @@ def main():
         print(f"[更新] {key}: {release.get('tag_name')}")
 
     if changed:
-        with 打开(HTML_FILE, "w", encoding="utf-8") as f:
+        with open(HTML_FILE, "w", encoding="utf-8") as f:
             f.write(html)
 
     gh_output = os.environ.get("GITHUB_OUTPUT")
     if gh_output:
-        with 打开(gh_output, "a", encoding="utf-8") as out:
+        with open(gh_output, "a", encoding="utf-8") as out:
             out.write(f"changed={'true' if changed else 'false'}\n")
 
 
