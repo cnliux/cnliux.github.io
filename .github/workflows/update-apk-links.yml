@@ -1,0 +1,38 @@
+name: 更新 APK 下载链接
+
+on:
+  schedule:
+    # 每天 UTC 02:00（北京时间 10:00）检测一次
+    - cron: '0 2 * * *'
+  workflow_dispatch: {}   # 支持手动触发
+
+permissions:
+  contents: write          # 需要提交改动
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: 运行检测并替换
+        id: updater
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HTML_FILE: index.html
+        run: python scripts/update_apk_links.py
+
+      - name: 提交改动
+        if: steps.updater.outputs.changed == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore: 自动更新 APK 下载链接"
+          git push
