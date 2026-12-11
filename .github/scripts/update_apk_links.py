@@ -33,6 +33,15 @@ TARGETS = {
             ("GitHub下载", "https://ghproxy.it"),
         ],
     },
+    "musicfree": {
+        "repo": "cnliux/MusicFreeTV",
+        "apk_pattern": r"\.apk$",
+        "cdn_prefixes": [
+            ("官方下载",   "https://ghfast.top"),
+            ("镜像下载",   "https://gh.h233.eu.org"),
+            ("GitHub下载", "https://ghproxy.it"),
+        ],
+    },
 }
 
 HTML_FILE = os.environ.get("HTML_FILE", "index.html")
@@ -60,7 +69,7 @@ def build_url(prefix: str, repo: str, tag: str, filename: str) -> str:
     return f"{prefix.rstrip('/')}/{repo}/releases/download/{tag}/{filename}"
 
 
-def render_block(key: str, cfg: dict, release: dict) -> str:
+def render_block(key: str, cfg: dict, release: dict, indent: str = "") -> str:
     tag = release.get("tag_name", "")
     apks = [
         a for a in release.get("assets", [])
@@ -71,27 +80,31 @@ def render_block(key: str, cfg: dict, release: dict) -> str:
 
     apk = apks[0]
     name = apk["name"]
-    lines = [f'<!-- APK_BLOCK:{key}:START -->']
-    lines.append(f'<p class="apk-version">当前版本：<b>{tag}</b>（{name}）</p>')
-    lines.append('<div class="download-links">')
-    for label, prefix in cfg["cdn_prefixes"]:
+    lines = [f'{indent}<!-- APK_BLOCK:{key}:START -->']
+    lines.append(f'{indent}<p class="apk-version">当前版本：<b>{tag}</b>（{name}）</p>')
+    lines.append(f'{indent}<div class="download-links">')
+    # 与 index.html 现有样式保持一致：按 CDN 顺序分别使用 fa-download / fa-cloud-download-alt / fa-code-branch
+    icons = ["fa-download", "fa-cloud-download-alt", "fa-code-branch"]
+    for i, (label, prefix) in enumerate(cfg["cdn_prefixes"]):
         url = build_url(prefix, cfg["repo"], tag, name)
+        icon = icons[i] if i < len(icons) else "fa-download"
         lines.append(
-            f'    <a href="{url}" class="download-btn">'
-            f'<i class="fas fa-download"></i> {label}</a>'
+            f'{indent}    <a href="{url}" class="download-btn">'
+            f'<i class="fas {icon}"></i> {label}</a>'
         )
     lines.append(
-        f'    <a href="https://github.com/{cfg["repo"]}/releases/tag/{tag}" '
+        f'{indent}    <a href="https://github.com/{cfg["repo"]}/releases/tag/{tag}" '
         f'class="download-btn"><i class="fas fa-external-link-alt"></i> 发布页</a>'
     )
-    lines.append('</div>')
-    lines.append(f'<!-- APK_BLOCK:{key}:END -->')
+    lines.append(f'{indent}</div>')
+    lines.append(f'{indent}<!-- APK_BLOCK:{key}:END -->')
     return "\n".join(lines)
 
 
 def replace_block(html: str, key: str, new_block: str) -> str:
     pattern = re.compile(
-        rf"<!-- APK_BLOCK:{key}:START -->.*?<!-- APK_BLOCK:{key}:END -->",
+        rf"(?P<indent>[ \t]*)<!-- APK_BLOCK:{key}:START -->"
+        rf".*?<!-- APK_BLOCK:{key}:END -->",
         re.S,
     )
     if not pattern.search(html):
@@ -111,11 +124,13 @@ def main():
             print(f"[跳过] {e}", file=sys.stderr)
             continue
 
-        new_block = render_block(key, cfg, release)
         old_match = re.search(
-            rf"<!-- APK_BLOCK:{key}:START -->.*?<!-- APK_BLOCK:{key}:END -->",
+            rf"(?P<indent>[ \t]*)<!-- APK_BLOCK:{key}:START -->"
+            rf".*?<!-- APK_BLOCK:{key}:END -->",
             html, re.S,
         )
+        indent = old_match.group("indent") if old_match else ""
+        new_block = render_block(key, cfg, release, indent)
         if old_match and old_match.group(0) == new_block:
             print(f"[不变] {key}: {release.get('tag_name')}")
             continue
