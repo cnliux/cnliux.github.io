@@ -1,0 +1,58 @@
+name: 更新直播源频道数据
+
+# tv.m3u 由「从私有仓库同步文件」每 3 小时同步一次；
+# 本工作流负责在源更新后自动重新生成 live/channels.js，保证站内频道数据始终最新。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tv.m3u'
+      - '.github/scripts/gen_channels.py'
+  workflow_run:
+    workflows: ["从私有仓库同步文件"]
+    types: [completed]
+  schedule:
+    # 每 3 小时的第 20 分钟兜底（同步任务在整点执行）
+    - cron: '20 */3 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-channels
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: 按最新 tv.m3u 生成 channels.js
+        id: gen
+        env:
+          TV_M3U_URL: https://raw.githubusercontent.com/cnliux/cnliux.github.io/main/tv.m3u
+        run: python .github/scripts/gen_channels.py
+
+      - name: 提交改动
+        if: steps.gen.outputs.changed == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add live/channels.js
+          git commit -m "chore: 自动同步最新直播源频道数据"
+          git push
+
+      - name: 无改动时提示
+        if: steps.gen.outputs.changed != 'true'
+        run: echo "频道数据已是最新（${{ steps.gen.outputs.channels }} 频道 / ${{ steps.gen.outputs.lines }} 线路），跳过提交。"
