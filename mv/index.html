@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
     <title>MV音乐精选 · 智能排序</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../top.css">
     <style>
         /* ---------- 全局重置 & 基础 ---------- */
         * {
@@ -16,7 +18,7 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(145deg, #0b0c1a, #12172f);
+            background: #ffffff;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -469,9 +471,86 @@
             .stat-badge, .orientation-badge { font-size: 0.6rem; padding: 3px 10px; }
         }
     </style>
+    <style>
+        :root {
+            --site-top-max: 1600px;
+            --site-top-h: 154px;
+            --site-foot-max: 1600px;
+        }
+
+        body {
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        #site-top {
+            display: block;
+            width: 100%;
+            border: 0;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            flex: none;
+        }
+
+        #site-foot {
+            display: block;
+            width: 100%;
+            border: 0;
+            margin-top: 20px;
+            flex: none;
+        }
+
+        .container {
+            height: calc(100vh - var(--site-top-h));
+        }
+
+        @media (max-width: 768px) {
+            :root { --site-top-h: 216px; }
+        }
+    </style>
+<link rel="stylesheet" href="../bottom.css">
 </head>
 
-<body>
+<body data-nav="mv">
+<!-- TOP:START -->
+<div id="site-top">
+<header class="site-top">
+    <div class="site-top-inner">
+        <h1><a href="../index.html">IPTV &amp; TVBox 电视直播解决方案</a></h1>
+        <nav aria-label="主导航">
+            <ul>
+                <li><a href="../index.html" data-nav="home"><i class="fas fa-home" aria-hidden="true"></i> 首页</a></li>
+                <li><a href="../live/index.html" data-nav="live"><i class="fas fa-tv" aria-hidden="true"></i> 直播源</a></li>
+                <li><a href="../m3u/index.html" data-nav="m3u"><i class="fas fa-info-circle" aria-hidden="true"></i> 频道管理器</a></li>
+                <li><a href="../tvbox_decrypt.html" data-nav="decrypt"><i class="fas fa-unlock-alt" aria-hidden="true"></i> TVBox 解密</a></li>
+                <li class="nav-apps">
+                    <details>
+                        <summary data-nav="apps"><i class="fas fa-box-open" aria-hidden="true"></i> APK 应用 <i class="fas fa-caret-down caret" aria-hidden="true"></i></summary>
+                        <div class="nav-apps-menu">
+                            <a href="../apps/juhe/index.html">
+                                <span class="app-dot" style="--dot:#5c67f2" aria-hidden="true"></span>
+                                <span><strong>聚合视频</strong><small>手机 / TV 点播与直播</small></span>
+                            </a>
+                            <a href="../apps/xbw/index.html">
+                                <span class="app-dot" style="--dot:#df553d" aria-hidden="true"></span>
+                                <span><strong>小霸王TV</strong><small>电视上的红白机</small></span>
+                            </a>
+                            <a href="../apps/musicfree/index.html">
+                                <span class="app-dot" style="--dot:#7a5cc4" aria-hidden="true"></span>
+                                <span><strong>MusicFreeTV</strong><small>电视上的点唱机</small></span>
+                            </a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="../guestbook/index.html" data-nav="guestbook"><i class="fas fa-comments" aria-hidden="true"></i> 留言板</a></li>
+                <li><a href="https://github.com/cnliux/cnliux.github.io/issues/1" data-nav="contact"><i class="fas fa-envelope" aria-hidden="true"></i> 联系我们</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+</div>
+<!-- TOP:END -->
     <div class="container">
         <!-- 头部 -->
         <div class="header">
@@ -1027,6 +1106,21 @@
             });
         })();
     </script>
+
+<!-- FOOT:START -->
+<div id="site-foot">
+<footer class="site-foot">
+    <div class="foot-inner">
+        <p>© 2024 IPTV &amp; TVBox Team. All rights reserved.</p>
+        <p>本站提供的所有内容仅供学习和研究使用，请勿用于商业用途。</p>
+        <div class="foot-links">
+            <a href="../index.html">返回首页</a>
+            <a href="../guestbook/index.html">留言板</a>
+        </div>
+    </div>
+</footer>
+</div>
+<!-- FOOT:END -->
 </body>
 
 </html>

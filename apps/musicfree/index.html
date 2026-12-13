@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#37405f">
+    <meta name="description" content="MusicFreeTV v0.3.40：Android TV 音乐播放器，插件化多音源，遥控器优先，支持手机浏览器远程搜歌、点播与控制播放。">
+    <title>MusicFreeTV · 电视上的点唱机 | IPTV &amp; TVBox</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../../top.css">
+    <link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../../bottom.css">
+</head>
+<body class="app-page app-music" data-nav="apps">
+<!-- TOP:START -->
+<div id="site-top">
+<header class="site-top">
+    <div class="site-top-inner">
+        <h1><a href="../../index.html">IPTV &amp; TVBox 电视直播解决方案</a></h1>
+        <nav aria-label="主导航">
+            <ul>
+                <li><a href="../../index.html" data-nav="home"><i class="fas fa-home" aria-hidden="true"></i> 首页</a></li>
+                <li><a href="../../live/index.html" data-nav="live"><i class="fas fa-tv" aria-hidden="true"></i> 直播源</a></li>
+                <li><a href="../../m3u/index.html" data-nav="m3u"><i class="fas fa-info-circle" aria-hidden="true"></i> 频道管理器</a></li>
+                <li><a href="../../tvbox_decrypt.html" data-nav="decrypt"><i class="fas fa-unlock-alt" aria-hidden="true"></i> TVBox 解密</a></li>
+                <li class="nav-apps">
+                    <details>
+                        <summary data-nav="apps" class="active" aria-current="page"><i class="fas fa-box-open" aria-hidden="true"></i> APK 应用 <i class="fas fa-caret-down caret" aria-hidden="true"></i></summary>
+                        <div class="nav-apps-menu">
+                            <a href="../../apps/juhe/index.html">
+                                <span class="app-dot" style="--dot:#5c67f2" aria-hidden="true"></span>
+                                <span><strong>聚合视频</strong><small>手机 / TV 点播与直播</small></span>
+                            </a>
+                            <a href="../../apps/xbw/index.html">
+                                <span class="app-dot" style="--dot:#df553d" aria-hidden="true"></span>
+                                <span><strong>小霸王TV</strong><small>电视上的红白机</small></span>
+                            </a>
+                            <a href="../../apps/musicfree/index.html">
+                                <span class="app-dot" style="--dot:#7a5cc4" aria-hidden="true"></span>
+                                <span><strong>MusicFreeTV</strong><small>电视上的点唱机</small></span>
+                            </a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="../../guestbook/index.html" data-nav="guestbook"><i class="fas fa-comments" aria-hidden="true"></i> 留言板</a></li>
+                <li><a href="https://github.com/cnliux/cnliux.github.io/issues/1" data-nav="contact"><i class="fas fa-envelope" aria-hidden="true"></i> 联系我们</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+</div>
+<!-- TOP:END -->
+
+    <main class="container app-main">
+        <nav class="crumbs" aria-label="面包屑">
+            <a href="/">首页</a><span class="sep">/</span><span>应用</span><span class="sep">/</span><span class="current">MusicFreeTV</span>
+        </nav>
+
+        <section class="app-hero">
+            <div class="hero-copy">
+                <p class="kicker">Android TV · Music</p>
+                <h1>MusicFreeTV<span class="sub">电视上的点唱机</span></h1>
+                <p class="tagline">用遥控器在电视上听歌，或用手机浏览器远程搜歌、点播、控制播放。音源以插件形式添加，播放器本身保持轻量。</p>
+                <div class="meta">
+                    <span><i class="fas fa-tag" aria-hidden="true"></i> v0.3.40</span>
+                    <span><i class="fas fa-download" aria-hidden="true"></i> 6.2 MB</span>
+                    <span><i class="fas fa-calendar-alt" aria-hidden="true"></i> 2026-10-31</span>
+                    <span><i class="fas fa-layer-group" aria-hidden="true"></i> 多架构</span>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-primary" href="https://ghfast.top/cnliux/MusicFreeTV/releases/download/v0.3.40/app-release.apk" rel="noopener"><i class="fas fa-download" aria-hidden="true"></i> 下载 APK</a>
+                    <a class="btn btn-ghost" href="https://github.com/cnliux/MusicFreeTV/releases/tag/v0.3.40" target="_blank" rel="noopener"><i class="fas fa-external-link-alt" aria-hidden="true"></i> 发布页</a>
+                </div>
+                <p class="hero-note">播放器不包含任何音源地址，需要自行添加插件；手机远程控制台不设口令，请只在局域网使用。</p>
+            </div>
+
+            <div class="app-visual" aria-hidden="true">
+                <div class="visual-glow"></div>
+                <div class="visual-card">
+                    <img class="visual-icon" src="https://cdn.jsdelivr.net/gh/cnliux/MusicFreeTV@main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="MusicFreeTV图标" decoding="async">
+                    <div class="visual-name">MusicFreeTV</div>
+                    <div class="visual-sub">遥控器优先的电视音乐播放器</div>
+                    <div class="visual-pills">
+                        <span>遥控器优先</span><span>手机远程</span><span>插件音源</span>
+                    </div>
+                </div>
+                <span class="float-chip chip-a"><i class="fas fa-tag"></i> v0.3.40</span>
+                <span class="float-chip chip-b"><i class="fas fa-download"></i> 6.2 MB</span>
+                <span class="float-chip chip-c"><i class="fas fa-moon"></i> Material 3</span>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="featuresTitle">
+            <div class="section-head">
+                <h2 id="featuresTitle">主要能力</h2>
+                <p>把大屏、遥控器和手机浏览器串成一套听歌流程。</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
+                    <h3>多音源聚合</h3>
+                    <p>通过 QuickJS 插件协议运行各类音乐源插件，支持订阅、启用 / 停用、备份与迁移。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-tv" aria-hidden="true"></i></div>
+                    <h3>遥控器优先</h3>
+                    <p>首页推荐歌单 / 排行榜、搜索、歌单详情、全屏播放（封面 + 逐行滚动歌词）、我的歌单与设置，都以 D-pad 操作为主。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-mobile-alt" aria-hidden="true"></i></div>
+                    <h3>手机远程控制</h3>
+                    <p>TV 端在局域网开启 Web 控制台（端口 9527），手机浏览器即可搜歌、点播、收藏、调设置，并推送到电视播放。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-moon" aria-hidden="true"></i></div>
+                    <h3>深色 Material 3</h3>
+                    <p>焦点态、歌词配色、主题切换、封面圆形 / 方形与黑胶旋转等显示项均可配置。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-music" aria-hidden="true"></i></div>
+                    <h3>歌词与封面兜底</h3>
+                    <p>插件不返回歌词或封面时，自动通过 lrc.cx 补全，减少播放页的空窗。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-feather-alt" aria-hidden="true"></i></div>
+                    <h3>轻量安装包</h3>
+                    <p>6.2 MB，无广告、无账号、无内嵌音源；支持 arm64-v8a、armeabi-v7a 与 x86_64。</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="installTitle">
+            <div class="section-head">
+                <h2 id="installTitle">三步开始</h2>
+                <p>装好之后，先加一个音源插件，再开始点歌。</p>
+            </div>
+            <div class="steps">
+                <article class="step">
+                    <h3>下载 APK</h3>
+                    <p>文件约 6.2 MB，安装包已覆盖常见电视盒子架构。</p>
+                </article>
+                <article class="step">
+                    <h3>安装到电视</h3>
+                    <p>传到 Android TV 或电视盒子，按系统提示允许“未知来源”安装。</p>
+                </article>
+                <article class="step">
+                    <h3>添加音源插件</h3>
+                    <p>在插件管理中导入订阅或 JS 插件；手机访问电视的 9527 端口即可远程控制。</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="downloadTitle">
+            <div class="download-panel">
+                <div>
+                    <h2 id="downloadTitle">下载 MusicFreeTV</h2>
+                    <p>v0.3.40 · 6.2 MB · 多架构 · 2026-10-31 发布</p>
+                </div>
+                <div class="dl-actions">
+                    <a class="dl-btn primary" href="https://ghfast.top/cnliux/MusicFreeTV/releases/download/v0.3.40/app-release.apk" rel="noopener"><i class="fas fa-download" aria-hidden="true"></i> 官方线路</a>
+                    <a class="dl-btn" href="https://gh.h233.eu.org/cnliux/MusicFreeTV/releases/download/v0.3.40/app-release.apk" rel="noopener"><i class="fas fa-cloud-download-alt" aria-hidden="true"></i> 镜像线路</a>
+                    <a class="dl-btn" href="https://ghproxy.it/cnliux/MusicFreeTV/releases/download/v0.3.40/app-release.apk" rel="noopener"><i class="fas fa-code-branch" aria-hidden="true"></i> GitHub 线路</a>
+                    <a class="dl-btn" href="https://github.com/cnliux/MusicFreeTV/releases/tag/v0.3.40" target="_blank" rel="noopener"><i class="fas fa-external-link-alt" aria-hidden="true"></i> 发布页</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="faqTitle">
+            <div class="section-head">
+                <h2 id="faqTitle">常见问题</h2>
+            </div>
+            <div class="faq">
+                <details>
+                    <summary>为什么打开后没有音乐？</summary>
+                    <p>播放器本身不含任何音源地址，需要在插件管理中导入音源插件或订阅，然后才能搜索与播放。</p>
+                </details>
+                <details>
+                    <summary>手机怎么控制电视？</summary>
+                    <p>确保手机与电视在同一 Wi-Fi / 局域网。电视端进入「设置 → 远程管理」查看地址，手机浏览器打开 http://电视IP:9527 即可。</p>
+                </details>
+                <details>
+                    <summary>远程控制安全吗？</summary>
+                    <p>控制台不设访问口令，只依赖局域网物理隔离。请勿把 9527 端口暴露到公网，也不要在不可信网络中使用。</p>
+                </details>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="moreTitle">
+            <div class="section-head">
+                <h2 id="moreTitle">更多应用</h2>
+            </div>
+            <div class="more-grid">
+                <a class="more-card" href="/apps/juhe/">
+                    <img src="https://cdn.jsdelivr.net/gh/cnliux/tvbox@main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="聚合视频图标" loading="lazy">
+                    <span><strong>聚合视频</strong><span>手机 / TV 双端点播与直播</span></span>
+                    <i class="fas fa-arrow-right arrow" aria-hidden="true"></i>
+                </a>
+                <a class="more-card" href="/apps/xbw/">
+                    <img src="https://cdn.jsdelivr.net/gh/cnliux/xbw@master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="小霸王TV图标" loading="lazy">
+                    <span><strong>小霸王TV</strong><span>电视上的红白机、街机与掌机游戏</span></span>
+                    <i class="fas fa-arrow-right arrow" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOT:START -->
+<div id="site-foot">
+<footer class="site-foot">
+    <div class="foot-inner">
+        <p>© 2024 IPTV &amp; TVBox Team. All rights reserved.</p>
+        <p>本站提供的所有内容仅供学习和研究使用，请勿用于商业用途。</p>
+        <div class="foot-links">
+            <a href="../../index.html">返回首页</a>
+            <a href="../../guestbook/index.html">留言板</a>
+        </div>
+    </div>
+</footer>
+</div>
+<!-- FOOT:END -->
+</body>
+</html>

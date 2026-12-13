@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IPTV & TVBox - 电视直播解决方案</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="top.css">
     <style>
         :root {
             --primary-color: #37405f;
             --secondary-color: #5c67f2;
-            --light-color: #f5f5f5;
+            --light-color: #ffffff;
             --dark-color: #333;
             --border-radius: 8px;
             --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --site-foot-max: 1200px;
         }
 
         * {
@@ -35,47 +37,12 @@
             padding: 20px 0;
         }
 
-        header {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 20px 0;
-            box-shadow: var(--box-shadow);
-            border-radius: var(--border-radius);
+        #site-top {
+            display: block;
+            width: 100%;
+            border: 0;
             margin-bottom: 30px;
-        }
-
-        header .container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        header h1 {
-            font-size: 24px;
-            margin: 0;
-        }
-
-        nav ul {
-            display: flex;
-            list-style: none;
-            flex-wrap: wrap;
-        }
-
-        nav ul li {
-            margin-left: 20px;
-        }
-
-        nav ul li a {
-            color: white;
-            text-decoration: none;
-            padding: 5px 10px;
             border-radius: var(--border-radius);
-            transition: background-color 0.3s;
-        }
-
-        nav ul li a:hover {
-            background-color: rgba(255, 255, 255, 0.2);
         }
 
         .main-content {
@@ -193,18 +160,11 @@
             background-color: var(--primary-color);
         }
 
-        footer {
-            background: var(--primary-color);
-            color: white;
-            padding: 30px 0;
+        #site-foot {
+            display: block;
+            width: 100%;
+            border: 0;
             margin-top: 50px;
-            border-radius: var(--border-radius);
-        }
-
-        footer .container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
         }
 
         .social-icons {
@@ -223,20 +183,6 @@
         }
 
         @media (max-width: 768px) {
-            header .container {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            nav ul {
-                margin-top: 15px;
-                justify-content: center;
-            }
-
-            nav ul li {
-                margin: 0 10px;
-            }
-
             .main-content {
                 flex-direction: column;
             }
@@ -338,22 +284,62 @@
             color: #666;
             margin-bottom: 10px;
         }
+        .app-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            color: var(--secondary-color);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .app-more:hover {
+            text-decoration: underline;
+        }
     </style>
+<link rel="stylesheet" href="bottom.css">
 </head>
-<body>
-    <header>
-        <div class="container">
-            <h1>IPTV & TVBox 电视直播解决方案</h1>
-            <nav>
-                <ul>
-                    <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
-                    <li><a href="https://www.juwanhezi.com/more/live"><i class="fas fa-tv"></i> 直播源</a></li>
-                    <li><a href="./m3u"><i class="fas fa-info-circle"></i> 频道管理器</a></li>
-                    <li><a href="https://github.com/cnliux/cnliux.github.io/issues/1"><i class="fas fa-envelope"></i> 联系我们</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+<body data-nav="home">
+<!-- TOP:START -->
+<div id="site-top">
+<header class="site-top">
+    <div class="site-top-inner">
+        <h1><a href="index.html">IPTV &amp; TVBox 电视直播解决方案</a></h1>
+        <nav aria-label="主导航">
+            <ul>
+                <li><a href="index.html" data-nav="home" class="active" aria-current="page"><i class="fas fa-home" aria-hidden="true"></i> 首页</a></li>
+                <li><a href="live/index.html" data-nav="live"><i class="fas fa-tv" aria-hidden="true"></i> 直播源</a></li>
+                <li><a href="m3u/index.html" data-nav="m3u"><i class="fas fa-info-circle" aria-hidden="true"></i> 频道管理器</a></li>
+                <li><a href="tvbox_decrypt.html" data-nav="decrypt"><i class="fas fa-unlock-alt" aria-hidden="true"></i> TVBox 解密</a></li>
+                <li class="nav-apps">
+                    <details>
+                        <summary data-nav="apps"><i class="fas fa-box-open" aria-hidden="true"></i> APK 应用 <i class="fas fa-caret-down caret" aria-hidden="true"></i></summary>
+                        <div class="nav-apps-menu">
+                            <a href="apps/juhe/index.html">
+                                <span class="app-dot" style="--dot:#5c67f2" aria-hidden="true"></span>
+                                <span><strong>聚合视频</strong><small>手机 / TV 点播与直播</small></span>
+                            </a>
+                            <a href="apps/xbw/index.html">
+                                <span class="app-dot" style="--dot:#df553d" aria-hidden="true"></span>
+                                <span><strong>小霸王TV</strong><small>电视上的红白机</small></span>
+                            </a>
+                            <a href="apps/musicfree/index.html">
+                                <span class="app-dot" style="--dot:#7a5cc4" aria-hidden="true"></span>
+                                <span><strong>MusicFreeTV</strong><small>电视上的点唱机</small></span>
+                            </a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="guestbook/index.html" data-nav="guestbook"><i class="fas fa-comments" aria-hidden="true"></i> 留言板</a></li>
+                <li><a href="https://github.com/cnliux/cnliux.github.io/issues/1" data-nav="contact"><i class="fas fa-envelope" aria-hidden="true"></i> 联系我们</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+</div>
+<!-- TOP:END -->
 
     <div class="container">
         <div class="banner">
@@ -382,20 +368,22 @@
                         <a href="https://github.com/cnliux/tvbox/releases/tag/v1.0.103" class="download-btn"><i class="fas fa-external-link-alt"></i> 发布页</a>
                     </div>
                     <!-- APK_BLOCK:tvbox:END -->
+                    <a class="app-more" href="apps/juhe/">查看应用介绍 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
 
                 <div class="card">
                     <h2>小霸王TV</h2>
                     <p><img class="app-icon" src="https://cdn.jsdelivr.net/gh/cnliux/xbw@master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="小霸王TV"> 在 Android TV / 电视盒子上，在线红白机/街机/SFC/GBA/MD 游戏。</p>
                     <!-- APK_BLOCK:xbw:START -->
-                    <p class="apk-version">当前版本：<b>v0.0.17</b>（app-debug.apk）</p>
+                    <p class="apk-version">当前版本：<b>v0.0.17</b>（app-release.apk）</p>
                     <div class="download-links">
-                        <a href="https://ghfast.top/cnliux/xbw/releases/download/v0.0.17/app-debug.apk" class="download-btn"><i class="fas fa-download"></i> 官方下载</a>
-                        <a href="https://gh.h233.eu.org/cnliux/xbw/releases/download/v0.0.17/app-debug.apk" class="download-btn"><i class="fas fa-cloud-download-alt"></i> 镜像下载</a>
-                        <a href="https://ghproxy.it/cnliux/xbw/releases/download/v0.0.17/app-debug.apk" class="download-btn"><i class="fas fa-code-branch"></i> GitHub下载</a>
+                        <a href="https://ghfast.top/cnliux/xbw/releases/download/v0.0.17/app-release.apk" class="download-btn"><i class="fas fa-download"></i> 官方下载</a>
+                        <a href="https://gh.h233.eu.org/cnliux/xbw/releases/download/v0.0.17/app-release.apk" class="download-btn"><i class="fas fa-cloud-download-alt"></i> 镜像下载</a>
+                        <a href="https://ghproxy.it/cnliux/xbw/releases/download/v0.0.17/app-release.apk" class="download-btn"><i class="fas fa-code-branch"></i> GitHub下载</a>
                         <a href="https://github.com/cnliux/xbw/releases/tag/v0.0.17" class="download-btn"><i class="fas fa-external-link-alt"></i> 发布页</a>
                     </div>
                     <!-- APK_BLOCK:xbw:END -->
+                    <a class="app-more" href="apps/xbw/">查看应用介绍 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
 
                 <div class="card">
@@ -410,6 +398,7 @@
                         <a href="https://github.com/cnliux/MusicFreeTV/releases/tag/v0.3.40" class="download-btn"><i class="fas fa-external-link-alt"></i> 发布页</a>
                     </div>
                     <!-- APK_BLOCK:musicfree:END -->
+                    <a class="app-more" href="apps/musicfree/">查看应用介绍 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
 
                 <div class="tool-card">
@@ -466,18 +455,20 @@
         </div>
     </div>
 
-    <footer>
-        <div class="container">
-            <p>© 2024 IPTV & TVBox Team. All rights reserved.</p>
-            <p>本站提供的所有内容仅供学习和研究使用，请勿用于商业用途。</p>
-            <div class="social-icons">
-                <a href="#"><i class="fab fa-github"></i></a>
-                <a href="#"><i class="fab fa-twitter"></i></a>
-                <a href="#"><i class="fab fa-discord"></i></a>
-                <a href="#"><i class="fab fa-telegram-plane"></i></a>
-            </div>
+    <!-- FOOT:START -->
+<div id="site-foot">
+<footer class="site-foot">
+    <div class="foot-inner">
+        <p>© 2024 IPTV &amp; TVBox Team. All rights reserved.</p>
+        <p>本站提供的所有内容仅供学习和研究使用，请勿用于商业用途。</p>
+        <div class="foot-links">
+            <a href="index.html">返回首页</a>
+            <a href="guestbook/index.html">留言板</a>
         </div>
-    </footer>
+    </div>
+</footer>
+</div>
+<!-- FOOT:END -->
 
     <script>
         function copyToClipboard(text) {

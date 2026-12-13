@@ -1,0 +1,201 @@
+.site-top {
+        background: linear-gradient(135deg, #37405f 0%, #5c67f2 100%);
+        color: #fff;
+        padding: 20px 0;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .1);
+        margin-bottom: 0;
+    }
+
+    .site-top-inner {
+        width: 90%;
+        max-width: var(--site-top-max, 1200px);
+        margin: 0 auto;
+        padding: 20px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .site-top h1 {
+        font-size: 24px;
+        margin: 0;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: .01em;
+        color: #fff;
+        background: none;
+        -webkit-text-fill-color: #fff;
+    }
+
+    .site-top h1 a {
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .site-top nav ul {
+        display: flex;
+        list-style: none;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .site-top nav li {
+        margin-left: 20px;
+    }
+
+    .site-top nav a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #fff;
+        text-decoration: none;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        opacity: .92;
+        transition: background-color .2s ease, opacity .2s ease;
+    }
+
+    .site-top nav a:hover,
+    .site-top nav a.active {
+        background: rgba(255, 255, 255, .2);
+        opacity: 1;
+    }
+
+    .site-top nav a i {
+        font-size: 13px;
+    }
+
+    .site-top nav li.nav-apps {
+        position: relative;
+    }
+
+    .site-top nav summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: normal;
+        cursor: pointer;
+        list-style: none;
+        opacity: .92;
+        transition: background-color .2s ease, opacity .2s ease;
+    }
+
+    .site-top nav summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .site-top nav summary i {
+        font-size: 13px;
+    }
+
+    .site-top nav summary .caret {
+        font-size: 10px;
+        transition: transform .2s ease;
+    }
+
+    .site-top nav summary:hover,
+    .site-top nav details[open] summary,
+    .site-top nav summary.active {
+        background: rgba(255, 255, 255, .2);
+        opacity: 1;
+    }
+
+    .site-top nav details[open] summary .caret {
+        transform: rotate(180deg);
+    }
+
+    .site-top .nav-apps-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        z-index: 200;
+        width: 250px;
+        padding: 6px;
+        border-radius: 12px;
+        background: linear-gradient(150deg, #3b4576 0%, #4b57c9 58%, #6671e8 100%);
+        border: 1px solid rgba(255, 255, 255, .24);
+        box-shadow: 0 24px 50px -18px rgba(27, 34, 80, .65);
+    }
+
+    .site-top .nav-apps-menu a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 10px;
+        border-radius: 8px;
+        color: #fff;
+        opacity: 1;
+        font-size: 13px;
+        text-decoration: none;
+        transition: background-color .18s ease;
+    }
+
+    .site-top .nav-apps-menu a:hover {
+        background: rgba(255, 255, 255, .16);
+    }
+
+    .site-top .nav-apps-menu .app-dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dot, #5c67f2);
+    }
+
+    .site-top .nav-apps-menu strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .site-top .nav-apps-menu small {
+        display: block;
+        color: rgba(255, 255, 255, .74);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+        .site-top-inner {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .site-top h1 {
+            font-size: 20px;
+        }
+
+        .site-top nav ul {
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .site-top nav li {
+            margin: 0 10px;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .site-top nav a i,
+        .site-top nav summary > i:not(.caret) {
+            display: none;
+        }
+
+        .site-top nav li {
+            margin: 0 4px;
+        }
+
+        .site-top nav a,
+        .site-top nav summary {
+            padding: 4px 7px;
+            font-size: 13px;
+        }
+    }

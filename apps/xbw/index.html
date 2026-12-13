@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#37405f">
+    <meta name="description" content="小霸王TV v0.0.17：在 Android TV / 电视盒子上，用手柄玩在线红白机、街机、SFC、GBA、MD 游戏。原生 libretro 引擎，手柄优先。">
+    <title>小霸王TV · 电视上的红白机 | IPTV &amp; TVBox</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../../top.css">
+    <link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../../bottom.css">
+</head>
+<body class="app-page app-xbw" data-nav="apps">
+<!-- TOP:START -->
+<div id="site-top">
+<header class="site-top">
+    <div class="site-top-inner">
+        <h1><a href="../../index.html">IPTV &amp; TVBox 电视直播解决方案</a></h1>
+        <nav aria-label="主导航">
+            <ul>
+                <li><a href="../../index.html" data-nav="home"><i class="fas fa-home" aria-hidden="true"></i> 首页</a></li>
+                <li><a href="../../live/index.html" data-nav="live"><i class="fas fa-tv" aria-hidden="true"></i> 直播源</a></li>
+                <li><a href="../../m3u/index.html" data-nav="m3u"><i class="fas fa-info-circle" aria-hidden="true"></i> 频道管理器</a></li>
+                <li><a href="../../tvbox_decrypt.html" data-nav="decrypt"><i class="fas fa-unlock-alt" aria-hidden="true"></i> TVBox 解密</a></li>
+                <li class="nav-apps">
+                    <details>
+                        <summary data-nav="apps" class="active" aria-current="page"><i class="fas fa-box-open" aria-hidden="true"></i> APK 应用 <i class="fas fa-caret-down caret" aria-hidden="true"></i></summary>
+                        <div class="nav-apps-menu">
+                            <a href="../../apps/juhe/index.html">
+                                <span class="app-dot" style="--dot:#5c67f2" aria-hidden="true"></span>
+                                <span><strong>聚合视频</strong><small>手机 / TV 点播与直播</small></span>
+                            </a>
+                            <a href="../../apps/xbw/index.html">
+                                <span class="app-dot" style="--dot:#df553d" aria-hidden="true"></span>
+                                <span><strong>小霸王TV</strong><small>电视上的红白机</small></span>
+                            </a>
+                            <a href="../../apps/musicfree/index.html">
+                                <span class="app-dot" style="--dot:#7a5cc4" aria-hidden="true"></span>
+                                <span><strong>MusicFreeTV</strong><small>电视上的点唱机</small></span>
+                            </a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="../../guestbook/index.html" data-nav="guestbook"><i class="fas fa-comments" aria-hidden="true"></i> 留言板</a></li>
+                <li><a href="https://github.com/cnliux/cnliux.github.io/issues/1" data-nav="contact"><i class="fas fa-envelope" aria-hidden="true"></i> 联系我们</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+</div>
+<!-- TOP:END -->
+
+    <main class="container app-main">
+        <nav class="crumbs" aria-label="面包屑">
+            <a href="/">首页</a><span class="sep">/</span><span>应用</span><span class="sep">/</span><span class="current">小霸王TV</span>
+        </nav>
+
+        <section class="app-hero">
+            <div class="hero-copy">
+                <p class="kicker">Android TV · Retro Game</p>
+                <h1>小霸王TV<span class="sub">电视上的红白机</span></h1>
+                <p class="tagline">连上手柄，把客厅变回游戏厅。在线游戏库覆盖红白机、街机、SFC、GBA 与 MD，列表、封面、ROM 和模拟器核心都不内置。</p>
+                <div class="meta">
+                    <span><i class="fas fa-tag" aria-hidden="true"></i> v0.0.17</span>
+                    <span><i class="fas fa-download" aria-hidden="true"></i> 21.8 MB</span>
+                    <span><i class="fas fa-calendar-alt" aria-hidden="true"></i> 2026-12-11</span>
+                    <span><i class="fas fa-microchip" aria-hidden="true"></i> arm64-v8a</span>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-primary" href="https://ghfast.top/cnliux/xbw/releases/download/v0.0.17/app-release.apk" rel="noopener"><i class="fas fa-download" aria-hidden="true"></i> 下载正式版</a>
+                    <a class="btn btn-ghost" href="https://github.com/cnliux/xbw/releases/tag/v0.0.17" target="_blank" rel="noopener"><i class="fas fa-external-link-alt" aria-hidden="true"></i> 发布页</a>
+                </div>
+                <p class="hero-note">仅提供 arm64-v8a（64 位 ARM TV 盒子）；建议使用手柄，遥控器与键盘可作为兜底。</p>
+            </div>
+
+            <div class="app-visual" aria-hidden="true">
+                <div class="visual-glow"></div>
+                <div class="visual-card">
+                    <img class="visual-icon" src="https://cdn.jsdelivr.net/gh/cnliux/xbw@master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="小霸王TV图标" decoding="async">
+                    <div class="visual-name">小霸王TV</div>
+                    <div class="visual-sub">客厅里的复古游戏机</div>
+                    <div class="visual-pills">
+                        <span>红白机</span><span>街机</span><span>SFC</span><span>GBA</span><span>MD</span>
+                    </div>
+                </div>
+                <span class="float-chip chip-a"><i class="fas fa-tag"></i> v0.0.17</span>
+                <span class="float-chip chip-b"><i class="fas fa-download"></i> 21.8 MB</span>
+                <span class="float-chip chip-c"><i class="fas fa-gamepad"></i> 手柄优先</span>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="featuresTitle">
+            <div class="section-head">
+                <h2 id="featuresTitle">主要能力</h2>
+                <p>不内置游戏数据，把在线游戏库、原生引擎和手柄操作做好。</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-gamepad" aria-hidden="true"></i></div>
+                    <h3>在线游戏库</h3>
+                    <p>游戏列表、封面与 ROM 实时来自 yikm.net 与用户自建源，应用本身不内置任何游戏数据。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-th-large" aria-hidden="true"></i></div>
+                    <h3>五种机种</h3>
+                    <p>覆盖红白机、街机、SFC、GBA 与 MD，一个应用装下几代人的客厅记忆。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-microchip" aria-hidden="true"></i></div>
+                    <h3>原生引擎</h3>
+                    <p>游戏画面由 libretro 核心 C 层直出，没有 WebView；大厅、搜索、设置与工具条都是原生控件。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-hand-pointer" aria-hidden="true"></i></div>
+                    <h3>手柄优先</h3>
+                    <p>方向键 + 确认走天下；遥控器与键盘作为兜底，所有界面都能用最少的按键完成操作。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-folder-open" aria-hidden="true"></i></div>
+                    <h3>自建源</h3>
+                    <p>支持用户自建的第三方源（gamelist.xml），游戏列表与封面可以按自己的收藏维护。</p>
+                </article>
+                <article class="feature">
+                    <div class="ico"><i class="fas fa-sync-alt" aria-hidden="true"></i></div>
+                    <h3>应用内更新</h3>
+                    <p>「设置 → 立即检查更新」自动发现新版本，并在多个 CDN 之间实测选择最快的下载源。</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="installTitle">
+            <div class="section-head">
+                <h2 id="installTitle">三步开始</h2>
+                <p>准备一个支持 arm64-v8a 的电视盒子，再找一个顺手的手柄。</p>
+            </div>
+            <div class="steps">
+                <article class="step">
+                    <h3>下载正式版</h3>
+                    <p>选择 app-release.apk（21.8 MB）；app-debug.apk 仅用于排查问题。</p>
+                </article>
+                <article class="step">
+                    <h3>安装到电视</h3>
+                    <p>传到 Android TV / 电视盒子，按系统提示允许“未知来源”安装。</p>
+                </article>
+                <article class="step">
+                    <h3>连上手柄</h3>
+                    <p>打开应用选游戏；方向键 + 确认即可操作，遥控器也能兜底。</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="downloadTitle">
+            <div class="download-panel">
+                <div>
+                    <h2 id="downloadTitle">下载 小霸王TV</h2>
+                    <p>v0.0.17 · 21.8 MB · arm64-v8a · 2026-12-11 发布</p>
+                </div>
+                <div class="dl-actions">
+                    <a class="dl-btn primary" href="https://ghfast.top/cnliux/xbw/releases/download/v0.0.17/app-release.apk" rel="noopener"><i class="fas fa-download" aria-hidden="true"></i> 正式版</a>
+                    <a class="dl-btn" href="https://gh.h233.eu.org/cnliux/xbw/releases/download/v0.0.17/app-release.apk" rel="noopener"><i class="fas fa-cloud-download-alt" aria-hidden="true"></i> 镜像线路</a>
+                    <a class="dl-btn" href="https://ghproxy.it/cnliux/xbw/releases/download/v0.0.17/app-release.apk" rel="noopener"><i class="fas fa-code-branch" aria-hidden="true"></i> GitHub 线路</a>
+                    <a class="dl-btn" href="https://github.com/cnliux/xbw/releases/tag/v0.0.17" target="_blank" rel="noopener"><i class="fas fa-external-link-alt" aria-hidden="true"></i> 发布页</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="faqTitle">
+            <div class="section-head">
+                <h2 id="faqTitle">常见问题</h2>
+            </div>
+            <div class="faq">
+                <details>
+                    <summary>需要自己准备 ROM 吗？</summary>
+                    <p>不需要。游戏列表、封面、ROM 与模拟器核心都实时来自在线源；也支持通过 gamelist.xml 接入自建源。</p>
+                </details>
+                <details>
+                    <summary>遥控器能玩吗？</summary>
+                    <p>所有交互都能用方向键 + 确认完成，遥控器和键盘可以作为兜底；动作类游戏建议直接用手柄。</p>
+                </details>
+                <details>
+                    <summary>32 位电视盒子能装吗？</summary>
+                    <p>仅提供 arm64-v8a 版本，面向 64 位 ARM TV 盒子，32 位设备不支持。</p>
+                </details>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="moreTitle">
+            <div class="section-head">
+                <h2 id="moreTitle">更多应用</h2>
+            </div>
+            <div class="more-grid">
+                <a class="more-card" href="/apps/juhe/">
+                    <img src="https://cdn.jsdelivr.net/gh/cnliux/tvbox@main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="聚合视频图标" loading="lazy">
+                    <span><strong>聚合视频</strong><span>手机 / TV 双端点播与直播</span></span>
+                    <i class="fas fa-arrow-right arrow" aria-hidden="true"></i>
+                </a>
+                <a class="more-card" href="/apps/musicfree/">
+                    <img src="https://cdn.jsdelivr.net/gh/cnliux/MusicFreeTV@main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="MusicFreeTV图标" loading="lazy">
+                    <span><strong>MusicFreeTV</strong><span>插件化音源，把电视变成点唱机</span></span>
+                    <i class="fas fa-arrow-right arrow" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOT:START -->
+<div id="site-foot">
+<footer class="site-foot">
+    <div class="foot-inner">
+        <p>© 2024 IPTV &amp; TVBox Team. All rights reserved.</p>
+        <p>本站提供的所有内容仅供学习和研究使用，请勿用于商业用途。</p>
+        <div class="foot-links">
+            <a href="../../index.html">返回首页</a>
+            <a href="../../guestbook/index.html">留言板</a>
+        </div>
+    </div>
+</footer>
+</div>
+<!-- FOOT:END -->
+</body>
+</html>

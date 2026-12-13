@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVBox 接口解密（HTML+JS 版）</title>
+<style>
+  :root {
+    --bg: #12141a; --panel: #1a1e28; --panel2: #20252f; --line: #2c3342;
+    --fg: #d8dee9; --dim: #8a93a6; --acc: #4da3ff; --ok: #4ade80; --err: #f87171; --warn: #fbbf24;
+    --site-top-max: 1120px; --site-foot-max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 14px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--dim); margin-bottom: 20px; font-size: 13px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; color: var(--dim); font-size: 12px; margin: 0 0 6px; }
+  input[type=text], textarea, select {
+    width: 100%; background: var(--panel2); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+  }
+  textarea { min-height: 140px; resize: vertical; font-family: Consolas, Menlo, monospace; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .row > div { flex: 1; min-width: 200px; }
+  .row > .narrow { flex: 0 0 220px; }
+  button {
+    background: var(--acc); color: #06121f; border: 0; border-radius: 6px;
+    padding: 9px 18px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  button:hover { filter: brightness(1.1); }
+  button.ghost { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); font-weight: 400; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  #msg { padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; display: none; white-space: pre-wrap;
+    font-size: 13px; line-height: 1.6; }
+  #msg.ok { display: block; background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.4); color: var(--ok); }
+  #msg.err { display: block; background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.4); color: var(--err); }
+  #msg.warn { display: block; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.4); color: var(--warn); }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; }
+  .stat b { font-size: 16px; }
+  .stat span { color: var(--dim); font-size: 12px; margin-left: 6px; }
+  pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 12px;
+    max-height: 480px; overflow: auto; font-size: 12px; line-height: 1.5;
+    font-family: Consolas, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 0; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .hidden { display: none; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+</style>
+<link rel="stylesheet" href="top.css">
+<link rel="stylesheet" href="bottom.css">
+</head>
+<body data-nav="decrypt">
+<!-- TOP:START -->
+<div id="site-top">
+<header class="site-top">
+    <div class="site-top-inner">
+        <h1><a href="index.html">IPTV &amp; TVBox 电视直播解决方案</a></h1>
+        <nav aria-label="主导航">
+            <ul>
+                <li><a href="index.html" data-nav="home"><i class="fas fa-home" aria-hidden="true"></i> 首页</a></li>
+                <li><a href="live/index.html" data-nav="live"><i class="fas fa-tv" aria-hidden="true"></i> 直播源</a></li>
+                <li><a href="m3u/index.html" data-nav="m3u"><i class="fas fa-info-circle" aria-hidden="true"></i> 频道管理器</a></li>
+                <li><a href="tvbox_decrypt.html" data-nav="decrypt" class="active" aria-current="page"><i class="fas fa-unlock-alt" aria-hidden="true"></i> TVBox 解密</a></li>
+                <li class="nav-apps">
+                    <details>
+                        <summary data-nav="apps"><i class="fas fa-box-open" aria-hidden="true"></i> APK 应用 <i class="fas fa-caret-down caret" aria-hidden="true"></i></summary>
+                        <div class="nav-apps-menu">
+                            <a href="apps/juhe/index.html">
+                                <span class="app-dot" style="--dot:#5c67f2" aria-hidden="true"></span>
+                                <span><strong>聚合视频</strong><small>手机 / TV 点播与直播</small></span>
+                            </a>
+                            <a href="apps/xbw/index.html">
+                                <span class="app-dot" style="--dot:#df553d" aria-hidden="true"></span>
+                                <span><strong>小霸王TV</strong><small>电视上的红白机</small></span>
+                            </a>
+                            <a href="apps/musicfree/index.html">
+                                <span class="app-dot" style="--dot:#7a5cc4" aria-hidden="true"></span>
+                                <span><strong>MusicFreeTV</strong><small>电视上的点唱机</small></span>
+                            </a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="guestbook/index.html" data-nav="guestbook"><i class="fas fa-comments" aria-hidden="true"></i> 留言板</a></li>
+                <li><a href="https://github.com/cnliux/cnliux.github.io/issues/1" data-nav="contact"><i class="fas fa-envelope" aria-hidden="true"></i> 联系我们</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+</div>
+<!-- TOP:END -->
+<div class="wrap">
+  <h1>TVBox 接口解密</h1>
+  <div class="sub">纯浏览器本地解密：明文 JSON / ** Base64 壳 / 2423 Hex-AES-CBC 壳（与 tvbox_tool.py 同逻辑，数据不出本机）</div>
+
+  <div id="msg"></div>
+
+  <div class="panel">
+    <h2>方式一：拉取接口地址</h2>
+    <div class="row">
+      <div>
+        <label>接口地址（例如 https://…/config.txt）</label>
+        <input type="text" id="url" placeholder="https://...">
+      </div>
+      <div class="narrow">
+        <label>跨域代理（直连失败再选）</label>
+        <select id="proxy">
+          <option value="">直连</option>
+          <option value="https://api.allorigins.win/raw?url={url}">allorigins</option>
+          <option value="https://corsproxy.io/?url={url}">corsproxy.io</option>
+          <option value="https://r.jina.ai/{url}">r.jina.ai</option>
+        </select>
+      </div>
+      <div style="flex:0"><button id="btnFetch">获取并解密</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>方式二：粘贴接口文本</h2>
+    <label>把接口原始内容（密文或明文）整个粘贴进来；下方地址可选填，用于修复 ./ ../ 相对路径</label>
+    <textarea id="paste" placeholder='2424……（Hex 密文）或 eyJ…（Base64）或 {"sites": …}（明文 JSON）'></textarea>
+    <div style="margin-top:10px"><button id="btnDecrypt">解密粘贴内容</button></div>
+  </div>
+
+  <div class="panel hidden" id="resultPanel">
+    <h2>解密结果</h2>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <button id="btnDownload">下载 config.json</button>
+      <button id="btnCopy" class="ghost">复制 JSON</button>
+    </div>
+    <pre id="out"></pre>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+ * AES-128 解密内核（纯 JS，无外部依赖，file:// 离线可用）
+ * 不用 Web Crypto 的原因：其 AES-CBC 强制 PKCS7 校验，
+ * TVBox 密文可能是 0 填充/非标填充，会直接抛错；这里手动实现。
+ * ============================================================ */
+var AES128 = (function () {
+  var SBOX = new Uint8Array(256), SBOXI = new Uint8Array(256);
+  var LOG = new Uint8Array(256), EXP = new Uint8Array(256);
+  (function init() {
+    function xt(a) { return ((a << 1) ^ ((a & 0x80) ? 0x1b : 0)) & 0xff; }
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x = x ^ xt(x); }
+    function rotl(b, n) { return ((b << n) | (b >>> (8 - n))) & 0xff; }
+    SBOX[0] = 0x63; SBOXI[0x63] = 0;              // 0 的逆是 0，仿射后为 0x63
+    for (var a = 1; a < 256; a++) {
+      var inv = EXP[(255 - LOG[a]) % 255];
+      var s = (inv ^ rotl(inv, 1) ^ rotl(inv, 2) ^ rotl(inv, 3) ^ rotl(inv, 4) ^ 0x63) & 0xff;
+      SBOX[a] = s; SBOXI[s] = a;
+    }
+  })();
+  function gmul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return EXP[(LOG[a] + LOG[b]) % 255];
+  }
+  // 128 位密钥扩展：44 words = 176 字节
+  function expandKey(key) {
+    var w = new Uint8Array(176);
+    w.set(key);
+    var rcon = 1;
+    for (var i = 16; i < 176; i += 4) {
+      var t0 = w[i - 4], t1 = w[i - 3], t2 = w[i - 2], t3 = w[i - 1];
+      if (i % 16 === 0) {
+        var n0 = SBOX[t1] ^ rcon, n1 = SBOX[t2], n2 = SBOX[t3], n3 = SBOX[t0];
+        t0 = n0; t1 = n1; t2 = n2; t3 = n3;
+        rcon = gmul(rcon, 2);
+      }
+      w[i] = w[i - 16] ^ t0; w[i + 1] = w[i - 15] ^ t1;
+      w[i + 2] = w[i - 14] ^ t2; w[i + 3] = w[i - 13] ^ t3;
+    }
+    return w;
+  }
+  function invShiftRows(s) {
+    var t = new Uint8Array(s);
+    for (var r = 1; r < 4; r++)
+      for (var c = 0; c < 4; c++)
+        s[r + 4 * c] = t[r + 4 * (((c - r) % 4 + 4) % 4)];
+  }
+  function invSubBytes(s) {
+    for (var i = 0; i < 16; i++) s[i] = SBOXI[s[i]];
+  }
+  function addRoundKey(s, w, off) {
+    for (var i = 0; i < 16; i++) s[i] ^= w[off + i];
+  }
+  function invMixColumns(s) {
+    for (var c = 0; c < 4; c++) {
+      var i = 4 * c;
+      var a0 = s[i], a1 = s[i + 1], a2 = s[i + 2], a3 = s[i + 3];
+      s[i]     = gmul(a0, 14) ^ gmul(a1, 11) ^ gmul(a2, 13) ^ gmul(a3, 9);
+      s[i + 1] = gmul(a0, 9)  ^ gmul(a1, 14) ^ gmul(a2, 11) ^ gmul(a3, 13);
+      s[i + 2] = gmul(a0, 13) ^ gmul(a1, 9)  ^ gmul(a2, 14) ^ gmul(a3, 11);
+      s[i + 3] = gmul(a0, 11) ^ gmul(a1, 13) ^ gmul(a2, 9)  ^ gmul(a3, 14);
+    }
+  }
+  function decryptBlock(w, input, out) {
+    var s = new Uint8Array(16);
+    for (var i = 0; i < 16; i++) s[i] = input[i] ^ w[160 + i];
+    for (var round = 9; round >= 1; round--) {
+      invShiftRows(s); invSubBytes(s); addRoundKey(s, w, round * 16); invMixColumns(s);
+    }
+    invShiftRows(s); invSubBytes(s); addRoundKey(s, w, 0);
+    out.set(s);
+  }
+  function cbcDecrypt(key, iv, data) {
+    if (data.length === 0 || data.length % 16 !== 0)
+      throw new Error("密文长度不是 16 的倍数（" + data.length + " B）");
+    var w = expandKey(key);
+    var out = new Uint8Array(data.length);
+    var prev = new Uint8Array(iv);
+    var dec = new Uint8Array(16);
+    for (var off = 0; off < data.length; off += 16) {
+      var cur = data.subarray(off, off + 16);
+      decryptBlock(w, cur, dec);
+      for (var i = 0; i < 16; i++) out[off + i] = dec[i] ^ prev[i];
+      prev = cur;
+    }
+    return out;
+  }
+  return { cbcDecrypt: cbcDecrypt };
+})();
+
+/* ============================================================
+ * 解壳逻辑：逐行对齐 tvbox_tool.py
+ * ============================================================ */
+var UTF8_DEC = new TextDecoder("utf-8");          // 容错解码 ≈ Python decode("utf-8","replace")
+var UTF8_ENC = new TextEncoder();
+
+function utf8(bytes) { return UTF8_DEC.decode(bytes); }
+
+function pad16(s) {
+  var b = UTF8_ENC.encode(s);
+  var out = new Uint8Array(16).fill(0x30);        // '0'
+  var n = Math.min(16, b.length);
+  for (var i = 0; i < n; i++) out[i] = b[i];
+  return out;
+}
+
+function stripComments(t) {
+  t = t.replace(/^\s+/, "");
+  for (;;) {
+    if (t.lastIndexOf("//", 0) === 0) {
+      var i = t.indexOf("\n");
+      if (i < 0) return "";
+      t = t.slice(i + 1).replace(/^\s+/, "");
+    } else if (t.lastIndexOf("/*", 0) === 0) {
+      var j = t.indexOf("*/");
+      if (j < 0) return "";
+      t = t.slice(j + 2).replace(/^\s+/, "");
+    } else return t;
+  }
+}
+
+function b64ToBytes(s) {
+  s = s.replace(/\s+/g, "");
+  s = s.replace(/-/g, "+").replace(/_/g, "/");    // 宽容 URL-Safe 变体
+  if (s.length % 4) s += "=".repeat(4 - s.length % 4);
+  var bin = atob(s);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function base64Shell(text) {
+  var i = text.indexOf("**");
+  if (i < 8) return text;
+  return utf8(b64ToBytes(text.slice(i + 2).trim()));
+}
+
+function hexToBytes(hex) {
+  hex = hex.trim();
+  if (hex.length % 2) throw new Error("Hex 长度为奇数，不是合法 Hex");
+  if (!/^[0-9a-fA-F]*$/.test(hex)) throw new Error("内容包含非 Hex 字符");
+  var out = new Uint8Array(hex.length / 2);
+  for (var i = 0; i < out.length; i++)
+    out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+
+function bytesToLatin1(bytes) {
+  var s = "";
+  for (var i = 0; i < bytes.length; i += 8192)
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return s;
+}
+
+function cbcShell(text) {
+  text = text.replace(/\s+/g, "");
+  var decode = bytesToLatin1(hexToBytes(text)).toLowerCase();
+  var ks = decode.indexOf("$#"), ke = decode.indexOf("#$");
+  if (ks < 0 || ke < ks) throw new Error("没找到密钥标记 $# ... #$");
+  var key = pad16(decode.slice(ks + 2, ke));
+  var iv = pad16(decode.slice(-13));
+  var body = text.indexOf("2324");
+  if (body < 0) throw new Error("没找到密文体标记 2324");
+  var cipher = hexToBytes(text.slice(body + 4, text.length - 26));
+  var plain = AES128.cbcDecrypt(key, iv, cipher);
+  var p = plain.length ? plain[plain.length - 1] : 0;
+  if (p >= 1 && p <= 16) plain = plain.subarray(0, plain.length - p);
+  return utf8(plain);
+}
+
+function fixRel(url, data) {
+  if (url) {
+    try {
+      var up = new URL("../", url).href;
+      var dp = new URL("./", url).href;
+      if (data.indexOf("../") >= 0) data = data.split("../").join(up);
+      if (data.indexOf("./") >= 0) data = data.split("./").join(dp);
+    } catch (e) { /* url 非法则跳过相对路径修复 */ }
+  }
+  return data.split("__JS1__").join("./").split("__JS2__").join("../");
+}
+
+// 返回 { text, url }；等价 Python verify()，但增强：支持 **/2423 多层嵌套壳，
+// 每层解完校验是 JSON 才采用（Python 对 ** 开头的内容有 i<8 守卫会原样返回，这里更强）。
+function verify(url, text) {
+  var t = (text || "").trim();
+  if (!t) throw new Error("内容为空");
+  if (stripComments(t).charAt(0) === "{") {
+    JSON.parse(stripComments(t));                 // 校验，失败会抛
+    return { text: fixRel(url, t), url: url };
+  }
+  for (var n = 0; n < 5; n++) {                   // 最多剥 5 层壳
+    var next = null;
+    var i = t.indexOf("**");
+    if (i >= 0) {
+      var dec = utf8(b64ToBytes(t.slice(i + 2).trim()));
+      if (dec.lastIndexOf("2423", 0) === 0) {
+        next = dec;                               // Base64 里还套着 AES 壳，继续剥
+      } else {
+        try { JSON.parse(stripComments(dec)); next = dec; } catch (e) { /* 不是 JSON，保留原文 */ }
+      }
+    }
+    if (next === null && t.lastIndexOf("2423", 0) === 0) next = cbcShell(t);
+    if (next === null) break;
+    t = next;
+    if (stripComments(t).charAt(0) === "{") break;
+  }
+  return { text: fixRel(url, t), url: url };
+}
+
+/* ============================================================
+ * UI 逻辑
+ * ============================================================ */
+var $ = function (id) { return document.getElementById(id); };
+var lastResult = null;
+
+function msg(kind, text) {
+  var el = $("msg");
+  el.className = kind;
+  el.textContent = text;
+}
+
+function statsHtml(obj) {
+  var sites = Array.isArray(obj.sites) ? obj.sites : [];
+  var csp = 0, http = 0, off = 0;
+  sites.forEach(function (s) {
+    var api = String(s.api || "");
+    if (api.indexOf("csp_") === 0) csp++;
+    else if (api.indexOf("http") === 0) http++;
+    if (s.off) off++;
+  });
+  var extra = Object.keys(obj).filter(function (k) { return k !== "sites" && k !== "spider"; });
+  return '<div class="stat"><b>' + sites.length + '</b><span>站点</span></div>' +
+         '<div class="stat"><b>' + csp + '</b><span>csp 爬虫站</span></div>' +
+         '<div class="stat"><b>' + http + '</b><span>http 站</span></div>' +
+         '<div class="stat"><b>' + off + '</b><span>停用</span></div>' +
+         '<div class="stat"><b>' + extra.length + '</b><span>顶层字段 ' +
+           (extra.length ? "（" + extra.join(" / ") + "）" : "") + '</span></div>';
+}
+
+function showResult(text, note) {
+  var obj = JSON.parse(stripComments(text));
+  lastResult = JSON.stringify(obj, null, 2);
+  $("out").textContent = lastResult;
+  $("stats").innerHTML = statsHtml(obj);
+  $("resultPanel").classList.remove("hidden");
+  msg("ok", "解密成功 ✓" + (note ? "\n" + note : ""));
+}
+
+function download() {
+  if (!lastResult) return;
+  var blob = new Blob([lastResult], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "config.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$("btnDownload").onclick = download;
+$("btnCopy").onclick = function () {
+  if (!lastResult) return;
+  navigator.clipboard.writeText(lastResult).then(function () { msg("ok", "已复制到剪贴板 ✓"); });
+};
+
+async function fetchVia(url, proxyTpl) {
+  var target = proxyTpl ? proxyTpl.replace("{url}", encodeURIComponent(url)) : url;
+  var r = await fetch(target);
+  if (!r.ok) throw new Error("HTTP " + r.status + " " + target);
+  return await r.text();
+}
+
+async function runFlow(url, rawText) {
+  // 等价 cmd_load：verify -> urls 检查 -> sites 可能为另一接口地址（递归一层）
+  var v = verify(url, rawText);
+  var obj;
+  try {
+    obj = JSON.parse(stripComments(v.text));
+  } catch (e) {
+    throw new Error("解密后不是合法 JSON：" + e.message);
+  }
+  var note = "";
+  if (obj.urls) throw new Error("这是仓库(urls)接口，请填具体线路地址");
+  if (typeof obj.sites === "string") {
+    var sub = obj.sites.trim();
+    if (!/^https?:\/\//i.test(sub) && url) sub = new URL(sub, url).href;
+    note = "sites 是子接口地址，正在递归拉取：" + sub;
+    msg("warn", note);
+    if (!/^https?:\/\//i.test(sub)) throw new Error("sites 指向子接口但不是 http 地址：" + sub);
+    var proxyTpl = $("proxy").value;
+    var subText = await fetchVia(sub, proxyTpl);
+    var subV = verify(sub, subText);
+    obj.sites = JSON.parse(stripComments(subV.text)).sites || [];
+    note = "已从子接口合并 sites：" + sub;
+  }
+  showResult(JSON.stringify(obj), note);
+}
+
+$("btnFetch").onclick = async function () {
+  var url = $("url").value.trim();
+  if (!url) { msg("err", "请先填接口地址"); return; }
+  if (!/^https?:\/\//i.test(url)) { msg("err", "地址要以 http:// 或 https:// 开头"); return; }
+  var btn = this;
+  btn.disabled = true;
+  try {
+    var text = await fetchVia(url, $("proxy").value);
+    await runFlow(url, text);
+  } catch (e) {
+    msg("err", "拉取失败：" + e.message +
+      "\n\n提示：浏览器跨域(CORS)限制会拦掉大部分直连请求，" +
+      "换一个代理试试；或用「方式二」把接口文本粘贴进来（浏览器另开标签页打开接口地址→全选复制）。" +
+      "\n若是 ERR_BLOCKED_BY_RESPONSE / Failed to fetch，基本都是跨域问题。");
+  }
+  btn.disabled = false;
+};
+
+$("btnDecrypt").onclick = async function () {
+  var text = $("paste").value;
+  if (!text.trim()) { msg("err", "请先粘贴接口内容"); return; }
+  var btn = this;
+  btn.disabled = true;
+  try {
+    await runFlow($("url").value.trim(), text);
+  } catch (e) {
+    msg("err", "解密失败：" + e.message);
+  }
+  btn.disabled = false;
+};
+</script>
+<!-- FOOT:START -->
+<div id="site-foot">
+<footer class="site-foot">
+    <div class="foot-inner">
+        <p>© 2024 IPTV &amp; TVBox Team. All rights reserved.</p>
+        <p>本站提供的所有内容仅供学习和研究使用，请勿用于商业用途。</p>
+        <div class="foot-links">
+            <a href="index.html">返回首页</a>
+            <a href="guestbook/index.html">留言板</a>
+        </div>
+    </div>
+</footer>
+</div>
+<!-- FOOT:END -->
+</body>
+</html>

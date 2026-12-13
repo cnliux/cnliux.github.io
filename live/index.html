@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#37405f">
+    <meta name="description" content="IPTV / TVBox 直播源汇总，提供频道查询、线路复制与源文件下载。">
+    <title>直播源 · IPTV &amp; TVBox</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../top.css">
+    <style>
+        :root {
+            --ink: #1b2233;
+            --ink-2: #4b5568;
+            --muted: #7d879c;
+            --brand: #5c67f2;
+            --brand-deep: #37405f;
+            --bg: #ffffff;
+            --line: rgba(27, 34, 51, .09);
+            --site-top-max: 1120px;
+            --site-foot-max: 1120px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(700px 400px at 6% -8%, rgba(92, 103, 242, .12), transparent 62%),
+                radial-gradient(620px 380px at 96% 4%, rgba(240, 176, 90, .10), transparent 60%);
+        }
+
+        [hidden] { display: none !important; }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 24px 0 10px;
+        }
+
+        #site-top {
+            display: block;
+            width: 100%;
+            border: 0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 44px;
+            align-items: center;
+            padding: 14px 2px 46px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 11.5px;
+            letter-spacing: .17em;
+            color: var(--brand);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 26px;
+            height: 2px;
+            background: var(--brand);
+            border-radius: 2px;
+        }
+
+        .hero h1 {
+            font-size: clamp(34px, 5vw, 54px);
+            line-height: 1.2;
+            letter-spacing: -.025em;
+            margin: 16px 0 18px;
+        }
+
+        .hero h1 .mark {
+            color: var(--brand-deep);
+        }
+
+        .lede {
+            color: var(--ink-2);
+            font-size: 15.5px;
+            max-width: 34em;
+            line-height: 1.9;
+        }
+
+        .hero-meta {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 13px;
+            color: var(--ink-2);
+            box-shadow: 0 8px 18px -16px rgba(27, 34, 51, .6);
+        }
+
+        .pill strong {
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hero-art {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            min-height: 230px;
+            background:
+                linear-gradient(150deg, rgba(55, 64, 95, .25), rgba(92, 103, 242, .62)),
+                url("../iptv.jpg") center/cover no-repeat;
+            box-shadow: 0 30px 60px -38px rgba(55, 64, 95, .9);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 22px;
+        }
+
+        .hero-art::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 40%, rgba(19, 24, 44, .78));
+            pointer-events: none;
+        }
+
+        .hero-art > * { position: relative; z-index: 1; }
+
+        .hero-art .tag {
+            align-self: flex-start;
+            font-size: 11px;
+            letter-spacing: .12em;
+            background: rgba(255, 255, 255, .18);
+            border: 1px solid rgba(255, 255, 255, .3);
+            border-radius: 999px;
+            padding: 3px 10px;
+            margin-bottom: 10px;
+        }
+
+        .hero-art h2 { font-size: 22px; line-height: 1.35; }
+
+        .hero-art p { font-size: 12.5px; opacity: .82; margin-top: 4px; }
+
+        .section { padding-top: 8px; }
+
+        .section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .section-head h2 {
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-head h2::before {
+            content: "";
+            width: 8px;
+            height: 20px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #5c67f2, #f0b05a);
+        }
+
+        .section-head p { font-size: 12.5px; color: var(--muted); }
+
+        .source-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .source-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 12px 28px -22px rgba(27, 34, 51, .55);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .source-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 22px 38px -24px rgba(27, 34, 51, .6);
+        }
+
+        .source-card .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: rgba(92, 103, 242, .1);
+            color: var(--brand);
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .source-card h3 { font-size: 15px; margin-bottom: 4px; }
+        .source-card .desc { font-size: 12.5px; color: var(--ink-2); min-height: 38px; }
+        .source-card .meta { font-size: 11.5px; color: var(--muted); margin: 8px 0 12px; }
+
+        .source-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary {
+            border: 0;
+            color: #fff;
+            background: linear-gradient(135deg, #5c67f2, #7d86ff);
+            box-shadow: 0 10px 20px -12px rgba(92, 103, 242, .9);
+        }
+        .btn-ghost {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink-2);
+        }
+        .btn-ghost:hover { color: var(--brand); border-color: rgba(92, 103, 242, .4); }
+
+        .browser { margin-top: 52px; }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font: inherit;
+            font-size: 13.5px;
+            color: var(--ink);
+            background: #fff;
+            outline: none;
+        }
+
+        .toolbar input:focus,
+        .toolbar select:focus {
+            border-color: rgba(92, 103, 242, .5);
+        }
+
+        .toolbar input { flex: 1; min-width: 200px; }
+        .toolbar .count { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+
+        .channel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .channel-card {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 16px;
+            background: #fff;
+            box-shadow: 0 10px 24px -20px rgba(27, 34, 51, .55);
+        }
+
+        .channel-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .channel-head strong { font-size: 14px; }
+        .channel-head .group {
+            font-size: 10.5px;
+            color: var(--brand);
+            background: rgba(92, 103, 242, .1);
+            border-radius: 999px;
+            padding: 2px 8px;
+        }
+        .channel-head .lines { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+        .channel-url {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 11.5px;
+            color: var(--ink-2);
+            background: #f6f7fb;
+            border-radius: 7px;
+            padding: 7px 9px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .channel-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .channel-actions .btn { padding: 5px 12px; font-size: 12px; }
+
+        .all-lines { margin-top: 10px; display: grid; gap: 6px; }
+        .all-lines div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 11px;
+            color: var(--ink-2);
+        }
+        .all-lines span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .all-lines button {
+            border: 0;
+            background: rgba(92, 103, 242, .1);
+            color: var(--brand);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .load-more { display: block; margin: 22px auto 0; }
+
+        .empty-note {
+            text-align: center;
+            padding: 48px 20px;
+            border: 1.5px dashed var(--line);
+            border-radius: 14px;
+            color: var(--muted);
+            font-size: 13.5px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translate(-50%, 18px);
+            background: #1b2233;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+            z-index: 60;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        #site-foot {
+            display: block;
+            width: 100%;
+            border: 0;
+            margin-top: 36px;
+        }
+
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; gap: 28px; }
+            .hero-art { min-height: 180px; }
+        }
+
+        @media (max-width: 560px) {
+            .container { width: 92%; }
+            .toolbar .count { margin-left: 0; width: 100%; }
+            .source-grid, .channel-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+<link rel="stylesheet" href="../bottom.css">
+</head>
+<body data-nav="live">
+<!-- TOP:START -->
+<div id="site-top">
+<header class="site-top">
+    <div class="site-top-inner">
+        <h1><a href="../index.html">IPTV &amp; TVBox 电视直播解决方案</a></h1>
+        <nav aria-label="主导航">
+            <ul>
+                <li><a href="../index.html" data-nav="home"><i class="fas fa-home" aria-hidden="true"></i> 首页</a></li>
+                <li><a href="../live/index.html" data-nav="live" class="active" aria-current="page"><i class="fas fa-tv" aria-hidden="true"></i> 直播源</a></li>
+                <li><a href="../m3u/index.html" data-nav="m3u"><i class="fas fa-info-circle" aria-hidden="true"></i> 频道管理器</a></li>
+                <li><a href="../tvbox_decrypt.html" data-nav="decrypt"><i class="fas fa-unlock-alt" aria-hidden="true"></i> TVBox 解密</a></li>
+                <li class="nav-apps">
+                    <details>
+                        <summary data-nav="apps"><i class="fas fa-box-open" aria-hidden="true"></i> APK 应用 <i class="fas fa-caret-down caret" aria-hidden="true"></i></summary>
+                        <div class="nav-apps-menu">
+                            <a href="../apps/juhe/index.html">
+                                <span class="app-dot" style="--dot:#5c67f2" aria-hidden="true"></span>
+                                <span><strong>聚合视频</strong><small>手机 / TV 点播与直播</small></span>
+                            </a>
+                            <a href="../apps/xbw/index.html">
+                                <span class="app-dot" style="--dot:#df553d" aria-hidden="true"></span>
+                                <span><strong>小霸王TV</strong><small>电视上的红白机</small></span>
+                            </a>
+                            <a href="../apps/musicfree/index.html">
+                                <span class="app-dot" style="--dot:#7a5cc4" aria-hidden="true"></span>
+                                <span><strong>MusicFreeTV</strong><small>电视上的点唱机</small></span>
+                            </a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="../guestbook/index.html" data-nav="guestbook"><i class="fas fa-comments" aria-hidden="true"></i> 留言板</a></li>
+                <li><a href="https://github.com/cnliux/cnliux.github.io/issues/1" data-nav="contact"><i class="fas fa-envelope" aria-hidden="true"></i> 联系我们</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+</div>
+<!-- TOP:END -->
+
+    <main class="container">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Live Sources · 直播源</p>
+                <h1>直播源，<br><span class="mark">一站查找与复制</span></h1>
+                <p class="lede">汇总本站已有的 M3U、TXT 和 TVBox 订阅文件，支持按频道名或分组快速检索，一键复制播放地址。</p>
+                <div class="hero-meta">
+                    <span class="pill"><i class="fas fa-layer-group" aria-hidden="true"></i> <strong id="channelCount">0</strong> 个频道</span>
+                    <span class="pill"><i class="fas fa-link" aria-hidden="true"></i> <strong id="lineCount">0</strong> 条线路</span>
+                    <span class="pill"><i class="fas fa-clock" aria-hidden="true"></i> 更新 <strong id="updated">—</strong></span>
+                </div>
+            </div>
+            <div class="hero-art">
+                <span class="tag">IPTV / TVBox</span>
+                <h2>频道、线路、订阅文件<br>都在这里</h2>
+                <p>仅供学习与技术研究使用，请勿用于商业用途。</p>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="filesTitle">
+            <div class="section-head">
+                <h2 id="filesTitle">源文件</h2>
+                <p>查看或下载原始文件，导入到你的播放器</p>
+            </div>
+            <div class="source-grid">
+                <article class="source-card">
+                    <div class="icon"><i class="fas fa-list" aria-hidden="true"></i></div>
+                    <h3>tv.m3u</h3>
+                    <p class="desc">全量直播源，包含央视频道、卫视、港澳台及网络频道。</p>
+                    <p class="meta">M3U · 约 580 KB</p>
+                    <div class="source-actions">
+                        <a class="btn btn-primary" href="../tv.m3u" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> 查看</a>
+                        <a class="btn btn-ghost" href="../tv.m3u" download><i class="fas fa-download" aria-hidden="true"></i> 下载</a>
+                    </div>
+                </article>
+                <article class="source-card">
+                    <div class="icon"><i class="fas fa-file-alt" aria-hidden="true"></i></div>
+                    <h3>tv.txt</h3>
+                    <p class="desc">文本格式频道列表，方便手工整理或批量导入。</p>
+                    <p class="meta">TXT · 约 151 KB</p>
+                    <div class="source-actions">
+                        <a class="btn btn-primary" href="../tv.txt" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> 查看</a>
+                        <a class="btn btn-ghost" href="../tv.txt" download><i class="fas fa-download" aria-hidden="true"></i> 下载</a>
+                    </div>
+                </article>
+                <article class="source-card">
+                    <div class="icon"><i class="fas fa-globe" aria-hidden="true"></i></div>
+                    <h3>ipv6.txt</h3>
+                    <p class="desc">IPv6 专线频道源，适合有 IPv6 网络的环境使用。</p>
+                    <p class="meta">TXT · 约 15 KB</p>
+                    <div class="source-actions">
+                        <a class="btn btn-primary" href="../ipv6.txt" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> 查看</a>
+                        <a class="btn btn-ghost" href="../ipv6.txt" download><i class="fas fa-download" aria-hidden="true"></i> 下载</a>
+                    </div>
+                </article>
+                <article class="source-card">
+                    <div class="icon"><i class="fas fa-gamepad" aria-hidden="true"></i></div>
+                    <h3>虎牙 / 斗鱼</h3>
+                    <p class="desc">游戏直播源，分别提供虎牙与斗鱼频道列表。</p>
+                    <p class="meta">TXT · 94 KB / 26 KB</p>
+                    <div class="source-actions">
+                        <a class="btn btn-ghost" href="../huya.txt" target="_blank" rel="noopener">虎牙</a>
+                        <a class="btn btn-ghost" href="../douyu.txt" target="_blank" rel="noopener">斗鱼</a>
+                    </div>
+                </article>
+                <article class="source-card">
+                    <div class="icon"><i class="fas fa-cube" aria-hidden="true"></i></div>
+                    <h3>tvbox.json</h3>
+                    <p class="desc">TVBox 订阅配置文件，可直接导入到 TVBox 使用。</p>
+                    <p class="meta">JSON · 约 3.6 KB</p>
+                    <div class="source-actions">
+                        <a class="btn btn-primary" href="../tvbox.json" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> 查看</a>
+                        <a class="btn btn-ghost" href="../tvbox.json" download><i class="fas fa-download" aria-hidden="true"></i> 下载</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section browser" aria-labelledby="browserTitle">
+            <div class="section-head">
+                <h2 id="browserTitle">频道查询</h2>
+                <p>按频道名或分组筛选，点击复制播放地址</p>
+            </div>
+            <div class="toolbar">
+                <label class="sr-only" for="searchInput">搜索频道</label>
+                <input id="searchInput" type="search" placeholder="搜索频道名，例如 CCTV1、虎牙">
+                <label class="sr-only" for="groupSelect">分组筛选</label>
+                <select id="groupSelect"><option value="">全部分组</option></select>
+                <span class="count" id="resultCount">加载中…</span>
+            </div>
+            <div class="channel-grid" id="channelGrid"></div>
+            <button type="button" class="btn btn-ghost load-more" id="loadMore" hidden>加载更多频道</button>
+        </section>
+    </main>
+
+    <!-- FOOT:START -->
+<div id="site-foot">
+<footer class="site-foot">
+    <div class="foot-inner">
+        <p>© 2024 IPTV &amp; TVBox Team. All rights reserved.</p>
+        <p>本站提供的所有内容仅供学习和研究使用，请勿用于商业用途。</p>
+        <div class="foot-links">
+            <a href="../index.html">返回首页</a>
+            <a href="../guestbook/index.html">留言板</a>
+        </div>
+    </div>
+</footer>
+</div>
+<!-- FOOT:END -->
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="channels.js"></script>
+    <script>
+    (function () {
+        "use strict";
+        var data = window.LIVE_DATA || { channels: [], groups: [], updated: "" };
+        var channels = data.channels || [];
+        var pageSize = 48;
+        var shown = 0;
+        var filtered = channels;
+        var toastTimer = null;
+
+        var grid = document.getElementById("channelGrid");
+        var search = document.getElementById("searchInput");
+        var groupSelect = document.getElementById("groupSelect");
+        var resultCount = document.getElementById("resultCount");
+        var loadMore = document.getElementById("loadMore");
+
+        document.getElementById("channelCount").textContent = channels.length.toLocaleString("zh-CN");
+        document.getElementById("lineCount").textContent = channels.reduce(function (sum, c) { return sum + c.u.length; }, 0).toLocaleString("zh-CN");
+        document.getElementById("updated").textContent = data.updated || "—";
+
+        (data.groups || []).forEach(function (name) {
+            var option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            groupSelect.appendChild(option);
+        });
+
+        function toast(message) {
+            var el = document.getElementById("toast");
+            el.textContent = message;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1800);
+        }
+
+        function copy(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { toast("已复制播放地址"); }, fallback);
+            } else {
+                fallback();
+            }
+            function fallback() {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand("copy"); toast("已复制播放地址"); }
+                catch (e) { toast("复制失败，请手动复制"); }
+                document.body.removeChild(ta);
+            }
+        }
+
+        function makeCopyButton(text) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "复制";
+            btn.addEventListener("click", function () { copy(text); });
+            return btn;
+        }
+
+        function buildCard(channel) {
+            var card = document.createElement("article");
+            card.className = "channel-card";
+
+            var head = document.createElement("div");
+            head.className = "channel-head";
+            var name = document.createElement("strong");
+            name.textContent = channel.n;
+            var badge = document.createElement("span");
+            badge.className = "group";
+            badge.textContent = channel.g;
+            var lines = document.createElement("span");
+            lines.className = "lines";
+            lines.textContent = channel.u.length + " 条线路";
+            head.appendChild(name);
+            head.appendChild(badge);
+            head.appendChild(lines);
+            card.appendChild(head);
+
+            var url = document.createElement("div");
+            url.className = "channel-url";
+            url.textContent = channel.u[0];
+            url.title = channel.u[0];
+            card.appendChild(url);
+
+            var actions = document.createElement("div");
+            actions.className = "channel-actions";
+            var copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "btn btn-primary";
+            copyBtn.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i> 复制地址';
+            copyBtn.addEventListener("click", function () { copy(channel.u[0]); });
+            var openLink = document.createElement("a");
+            openLink.className = "btn btn-ghost";
+            openLink.href = channel.u[0];
+            openLink.target = "_blank";
+            openLink.rel = "noopener";
+            openLink.innerHTML = '<i class="fas fa-external-link-alt" aria-hidden="true"></i> 打开';
+            actions.appendChild(copyBtn);
+            actions.appendChild(openLink);
+
+            if (channel.u.length > 1) {
+                var expand = document.createElement("button");
+                expand.type = "button";
+                expand.className = "btn btn-ghost";
+                expand.textContent = "全部线路";
+                var all = document.createElement("div");
+                all.className = "all-lines";
+                all.hidden = true;
+                channel.u.forEach(function (item) {
+                    var row = document.createElement("div");
+                    var span = document.createElement("span");
+                    span.textContent = item;
+                    span.title = item;
+                    row.appendChild(span);
+                    row.appendChild(makeCopyButton(item));
+                    all.appendChild(row);
+                });
+                expand.addEventListener("click", function () {
+                    all.hidden = !all.hidden;
+                    expand.textContent = all.hidden ? "全部线路" : "收起线路";
+                });
+                actions.appendChild(expand);
+                card.appendChild(all);
+            }
+
+            card.appendChild(actions);
+            return card;
+        }
+
+        function render(reset) {
+            if (reset) shown = 0;
+            var slice = filtered.slice(shown, shown + pageSize);
+            if (reset) grid.innerHTML = "";
+            slice.forEach(function (channel) { grid.appendChild(buildCard(channel)); });
+            shown += slice.length;
+            resultCount.textContent = "共 " + filtered.length.toLocaleString("zh-CN") + " 个匹配频道";
+            loadMore.hidden = shown >= filtered.length;
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="empty-note">没有匹配的频道，换个关键词试试。</div>';
+            }
+        }
+
+        function applyFilter() {
+            var term = search.value.trim().toLowerCase();
+            var group = groupSelect.value;
+            filtered = channels.filter(function (c) {
+                var matchGroup = !group || c.g === group;
+                var matchTerm = !term || c.n.toLowerCase().indexOf(term) !== -1;
+                return matchGroup && matchTerm;
+            });
+            render(true);
+        }
+
+        search.addEventListener("input", applyFilter);
+        groupSelect.addEventListener("change", applyFilter);
+        loadMore.addEventListener("click", function () { render(false); });
+
+        render(true);
+    })();
+    </script>
+</body>
+</html>

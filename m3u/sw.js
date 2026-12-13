@@ -1,4 +1,4 @@
-const CACHE_NAME = 'channel-converter-v1';
+const CACHE_NAME = 'channel-converter-v3';
 const ASSETS = [
     './',
     './index.html',

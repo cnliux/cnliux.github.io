@@ -1,0 +1,56 @@
+/* 站点公共底部 —— bottom.html 结构对应的样式（各页 <head> 引用本文件） */
+.site-foot {
+    background: linear-gradient(135deg, #37405f 0%, #5c67f2 100%);
+    color: #fff;
+    text-align: center;
+    padding: 26px 0;
+    font-size: 12.5px;
+    line-height: 1.9;
+}
+
+.site-foot .foot-inner {
+    width: 90%;
+    max-width: var(--site-foot-max, 1100px);
+    margin: 0 auto;
+}
+
+.site-foot p {
+    margin: 0 0 4px;
+    opacity: .82;
+}
+
+.site-foot .foot-links {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+}
+
+.site-foot .foot-links a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, .4);
+}
+
+.site-foot .foot-links a:hover {
+    border-bottom-color: #fff;
+}
+
+.site-foot .foot-social {
+    margin-top: 14px;
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+}
+
+.site-foot .foot-social a {
+    color: #fff;
+    opacity: .85;
+    font-size: 18px;
+    transition: opacity .2s ease;
+}
+
+.site-foot .foot-social a:hover {
+    opacity: 1;
+}

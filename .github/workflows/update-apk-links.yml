@@ -48,8 +48,8 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "chore: 自动更新 APK 下载链接"
+          git add index.html apps/juhe/index.html apps/xbw/index.html apps/musicfree/index.html
+          git commit -m "chore: 自动更新 APK 版本与下载链接"
           git push
 
       - name: 无改动时提示
