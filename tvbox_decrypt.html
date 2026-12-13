@@ -47,6 +47,7 @@
     font-family: Consolas, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 0; }
   .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .hidden { display: none; }
+  #customProxy { margin-top: 6px; }
   h2 { font-size: 15px; margin: 0 0 12px; }
 </style>
 <link rel="stylesheet" href="top.css">
@@ -105,13 +106,16 @@
         <input type="text" id="url" placeholder="https://...">
       </div>
       <div class="narrow">
-        <label>跨域代理（直连失败再选）</label>
+        <label>跨域代理（直连失败再选；2026-12 实测可用）</label>
         <select id="proxy">
           <option value="">直连</option>
-          <option value="https://api.allorigins.win/raw?url={url}">allorigins</option>
-          <option value="https://corsproxy.io/?url={url}">corsproxy.io</option>
-          <option value="https://r.jina.ai/{url}">r.jina.ai</option>
+          <option value="https://proxy.cors.dev/{url}" selected>cors.dev（通用，免密）</option>
+          <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
+          <option value="__custom__">自定义…</option>
         </select>
+        <input type="text" id="customProxy" class="hidden"
+               placeholder="如 https://my-proxy.example/?url={url}"
+               title="包含 {url} 会替换为编码后的目标地址；不含则把目标地址追加到末尾">
       </div>
       <div style="flex:0"><button id="btnFetch">获取并解密</button></div>
     </div>
@@ -402,11 +406,56 @@ $("btnCopy").onclick = function () {
   navigator.clipboard.writeText(lastResult).then(function () { msg("ok", "已复制到剪贴板 ✓"); });
 };
 
+/* ---- 代理选择：自定义输入显隐 + 记住上次选择 ---- */
+function syncCustomProxy() {
+  var custom = $("customProxy");
+  if ($("proxy").value === "__custom__") custom.classList.remove("hidden");
+  else custom.classList.add("hidden");
+}
+function saveProxyChoice() {
+  try { localStorage.setItem("tvbox_proxy", $("proxy").value); } catch (e) {}
+  try { localStorage.setItem("tvbox_customProxy", $("customProxy").value); } catch (e) {}
+}
+$("proxy").onchange = function () { syncCustomProxy(); saveProxyChoice(); };
+$("customProxy").oninput = saveProxyChoice;
+(function restoreProxy() {
+  try {
+    var sel = $("proxy"), saved = localStorage.getItem("tvbox_proxy");
+    if (saved) {
+      for (var i = 0; i < sel.options.length; i++)
+        if (sel.options[i].value === saved) { sel.value = saved; break; }
+    }
+    var sc = localStorage.getItem("tvbox_customProxy");
+    if (sc) $("customProxy").value = sc;
+  } catch (e) { /* localStorage 不可用（隐私模式等）则忽略 */ }
+  syncCustomProxy();
+})();
+
 async function fetchVia(url, proxyTpl) {
-  var target = proxyTpl ? proxyTpl.replace("{url}", encodeURIComponent(url)) : url;
-  var r = await fetch(target);
-  if (!r.ok) throw new Error("HTTP " + r.status + " " + target);
-  return await r.text();
+  var tpl = proxyTpl;
+  if (tpl === "__custom__") {
+    tpl = $("customProxy").value.trim();
+    if (!tpl) throw new Error("请先填写自定义代理模板（用 {url} 占位目标地址，或直接粘贴目标地址）");
+  }
+  var target;
+  if (tpl) {
+    if (tpl.indexOf("{url}") >= 0) target = tpl.replace("{url}", encodeURIComponent(url));
+    else target = tpl.replace(/\/?$/, "/") + encodeURIComponent(url);  // 前缀式代理
+  } else {
+    target = url;
+  }
+  var ctrl = new AbortController();
+  var to = setTimeout(function () { ctrl.abort(); }, 20000);
+  try {
+    var r = await fetch(target, { signal: ctrl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + target);
+    return await r.text();
+  } catch (e) {
+    if (e && e.name === "AbortError") throw new Error("请求超时（20s）：" + target);
+    throw e;
+  } finally {
+    clearTimeout(to);
+  }
 }
 
 async function runFlow(url, rawText) {
@@ -446,9 +495,9 @@ $("btnFetch").onclick = async function () {
     await runFlow(url, text);
   } catch (e) {
     msg("err", "拉取失败：" + e.message +
-      "\n\n提示：浏览器跨域(CORS)限制会拦掉大部分直连请求，" +
-      "换一个代理试试；或用「方式二」把接口文本粘贴进来（浏览器另开标签页打开接口地址→全选复制）。" +
-      "\n若是 ERR_BLOCKED_BY_RESPONSE / Failed to fetch，基本都是跨域问题。");
+      "\n\n提示：直连只对开放 CORS 的源（GitHub raw / jsDelivr 等）有效，" +
+      "一般源请选 cors.dev；GitHub 源可用 ghfast.top；也可选「自定义」填自己的代理模板（用 {url} 占位）。" +
+      "\n若始终失败，用「方式二」把接口文本粘贴进来（浏览器另开标签页打开接口地址→全选复制）。");
   }
   btn.disabled = false;
 };
