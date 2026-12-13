@@ -252,6 +252,33 @@
 
         .source-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+        .stream-list { display: grid; gap: 10px; margin: 4px 0 10px; }
+        .stream-item {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: rgba(92, 103, 242, .035);
+        }
+        .stream-name {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--brand);
+            margin-bottom: 3px;
+        }
+        .stream-url {
+            display: block;
+            font-size: 11.5px;
+            color: var(--ink-2);
+            line-height: 1.5;
+            word-break: break-all;
+            text-decoration: none;
+        }
+        .stream-url:hover { color: var(--brand); text-decoration: underline; }
+        .stream-item .source-actions { margin-top: 9px; }
+        .stream-item .btn { padding: 5px 12px; font-size: 12px; }
+        .btn:disabled { opacity: .65; cursor: default; transform: none; }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -523,12 +550,26 @@
                 <article class="source-card">
                     <div class="icon"><i class="fas fa-gamepad" aria-hidden="true"></i></div>
                     <h3>虎牙 / 斗鱼</h3>
-                    <p class="desc">游戏直播源，分别提供虎牙与斗鱼频道列表。</p>
-                    <p class="meta">TXT · 94 KB / 26 KB</p>
-                    <div class="source-actions">
-                        <a class="btn btn-ghost" href="../huya.txt" target="_blank" rel="noopener">虎牙</a>
-                        <a class="btn btn-ghost" href="../douyu.txt" target="_blank" rel="noopener">斗鱼</a>
+                    <p class="desc">游戏直播源更新地址，点击下载即可获取最新的 M3U 频道列表。</p>
+                    <div class="stream-list">
+                        <div class="stream-item">
+                            <span class="stream-name">虎牙</span>
+                            <a class="stream-url" href="https://sub.ottiptv.cc/huyayqk.m3u" target="_blank" rel="noopener">https://sub.ottiptv.cc/huyayqk.m3u</a>
+                            <div class="source-actions">
+                                <button type="button" class="btn btn-primary" data-download="https://sub.ottiptv.cc/huyayqk.m3u" data-filename="huya.m3u"><i class="fas fa-download" aria-hidden="true"></i> 下载</button>
+                                <button type="button" class="btn btn-ghost" data-copy="https://sub.ottiptv.cc/huyayqk.m3u"><i class="fas fa-link" aria-hidden="true"></i> 复制地址</button>
+                            </div>
+                        </div>
+                        <div class="stream-item">
+                            <span class="stream-name">斗鱼</span>
+                            <a class="stream-url" href="https://sub.ottiptv.cc/douyuyqk.m3u" target="_blank" rel="noopener">https://sub.ottiptv.cc/douyuyqk.m3u</a>
+                            <div class="source-actions">
+                                <button type="button" class="btn btn-primary" data-download="https://sub.ottiptv.cc/douyuyqk.m3u" data-filename="douyu.m3u"><i class="fas fa-download" aria-hidden="true"></i> 下载</button>
+                                <button type="button" class="btn btn-ghost" data-copy="https://sub.ottiptv.cc/douyuyqk.m3u"><i class="fas fa-link" aria-hidden="true"></i> 复制地址</button>
+                            </div>
+                        </div>
                     </div>
+                    <p class="meta">M3U · 订阅更新地址，自动保持最新</p>
                 </article>
                 <article class="source-card">
                     <div class="icon"><i class="fas fa-cube" aria-hidden="true"></i></div>
@@ -613,9 +654,10 @@
             toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1800);
         }
 
-        function copy(text) {
+        function copy(text, message) {
+            var okText = message || "已复制播放地址";
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(function () { toast("已复制播放地址"); }, fallback);
+                navigator.clipboard.writeText(text).then(function () { toast(okText); }, fallback);
             } else {
                 fallback();
             }
@@ -626,7 +668,7 @@
                 ta.style.opacity = "0";
                 document.body.appendChild(ta);
                 ta.select();
-                try { document.execCommand("copy"); toast("已复制播放地址"); }
+                try { document.execCommand("copy"); toast(okText); }
                 catch (e) { toast("复制失败，请手动复制"); }
                 document.body.removeChild(ta);
             }
@@ -738,6 +780,53 @@
         groupSelect.addEventListener("change", applyFilter);
         loadMore.addEventListener("click", function () { render(false); });
 
+        // 虎牙 / 斗鱼更新地址：跨域链接的 download 属性会被浏览器忽略，
+        // 因此先 fetch 最新内容，再用 Blob 生成同名 M3U 文件触发下载。
+        function bindStreamActions() {
+            document.querySelectorAll("[data-download]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var url = btn.getAttribute("data-download");
+                    var filename = btn.getAttribute("data-filename");
+                    var label = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> 获取中';
+                    fetch(url, { cache: "no-store" })
+                        .then(function (resp) {
+                            if (!resp.ok) { throw new Error("HTTP " + resp.status); }
+                            return resp.text();
+                        })
+                        .then(function (text) {
+                            if (!text.trim()) { throw new Error("内容为空"); }
+                            var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+                            var objectUrl = URL.createObjectURL(blob);
+                            var a = document.createElement("a");
+                            a.href = objectUrl;
+                            a.download = filename;
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                            setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
+                            toast("已下载 " + filename);
+                        })
+                        .catch(function () {
+                            toast("下载失败，已打开更新地址");
+                            window.open(url, "_blank", "noopener");
+                        })
+                        .then(function () {
+                            btn.disabled = false;
+                            btn.innerHTML = label;
+                        });
+                });
+            });
+
+            document.querySelectorAll("[data-copy]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    copy(btn.getAttribute("data-copy"), "已复制更新地址");
+                });
+            });
+        }
+
+        bindStreamActions();
         render(true);
     })();
     </script>
