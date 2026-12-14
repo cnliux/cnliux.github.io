@@ -1032,6 +1032,7 @@
             if (tpl === "__jsdelivr__") return toJsdelivrUrl(url);
             if (tpl.indexOf("{raw}") !== -1) return tpl.split("{raw}").join(url);
             if (tpl.indexOf("{url}") !== -1) return tpl.replace("{url}", encodeURIComponent(url));
+            if (/[=?&]$/.test(tpl)) return tpl + encodeURIComponent(url); // 查询参数式前缀（…?url=），不补斜杠
             return tpl.replace(/\/?$/, "/") + encodeURIComponent(url);
         }
 
