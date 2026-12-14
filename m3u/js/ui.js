@@ -1,3 +1,68 @@
+// ===== 预览播放器跨域代理（与直播页 live/index.html 同一套机制，共用 live_proxy 偏好） =====
+const PREVIEW_PROXY_TEMPLATES = {
+    'https://proxy.corsfix.com/?{raw}': 1,
+    'https://proxy.cors.dev/{url}': 1,
+    'https://ghfast.top/{url}': 1,
+    '__custom__': 1,
+    '__settings__': 1
+};
+const PREVIEW_PROXY_DEFAULT = 'https://proxy.corsfix.com/?{raw}';
+
+function previewProxyTemplate(select, customInput, core) {
+    const v = select.value;
+    if (v === '__custom__') return customInput.value.trim();
+    if (v === '__settings__') return (core.settings.corsProxy || '').trim();
+    return v;
+}
+
+function previewProxyUrl(url, tpl) {
+    if (!tpl) return url;
+    if (tpl.indexOf('{raw}') !== -1) return tpl.split('{raw}').join(url);
+    if (tpl.indexOf('{url}') !== -1) return tpl.replace('{url}', encodeURIComponent(url));
+    return tpl + url; // 前缀代理，与设置页 CORS代理前缀行为一致
+}
+
+// 把清单中的相对地址（切片、子清单、KEY/MAP URI）改写为基于原始目标的绝对 URL，
+// 否则 hls.js 会以代理 URL 为基准解析相对路径，导致二次代理请求 400。
+function previewAbsolutizePlaylist(text, baseUrl) {
+    return text.split('\n').map(function (line) {
+        const t = line.trim();
+        if (!t) return line;
+        if (t.charAt(0) === '#') {
+            return line.replace(/URI="([^"]+)"/g, function (m, u) {
+                if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(u) || u.indexOf('data:') === 0) return m;
+                try { return 'URI="' + new URL(u, baseUrl).href + '"'; } catch (e) { return m; }
+            });
+        }
+        if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(t) || t.indexOf('data:') === 0) return line;
+        try { return new URL(t, baseUrl).href; } catch (e) { return line; }
+    }).join('\n');
+}
+
+function previewPlaylistLoader(BaseLoader) {
+    return function (config) {
+        this.loader = new BaseLoader(config);
+        this.load = function (ctx, cfg, callbacks) {
+            const orig = callbacks.onSuccess;
+            const wrapped = Object.assign({}, callbacks, {
+                onSuccess: function (resp, stats, c, net) {
+                    try {
+                        // 强制以原始 URL 作为基准，避免 hls.js 用代理 URL 触发二次代理
+                        resp.url = ctx.url;
+                        if (typeof resp.data === 'string' && resp.data.indexOf('#EXTM3U') === 0) {
+                            resp.data = previewAbsolutizePlaylist(resp.data, ctx.url);
+                        }
+                    } catch (e) { /* 改写失败按原文解析 */ }
+                    orig(resp, stats, c, net);
+                }
+            });
+            this.loader.load(ctx, cfg, wrapped);
+        };
+        this.abort = function () { this.loader.abort(); };
+        this.destroy = function () { this.loader.destroy(); };
+    };
+}
+
 class UIHandler {
     constructor(core) {
         this.core = core;
@@ -911,16 +976,34 @@ class UIHandler {
         if (!channel || !channel.url) return;
         const isM3u8 = /\.m3u8(\?|$)/i.test(channel.url);
 
-        // CORS代理：解决流服务器未返回 Access-Control-Allow-Origin 导致的跨域拦截
-        const proxy = (this.core.settings.corsProxy || '').trim();
-        const streamUrl = proxy ? proxy + channel.url : channel.url;
+        // 代理偏好与直播页共用 live_proxy，默认 corsfix（实测可透传 IP 直连 HLS 清单与切片）
+        let savedProxy = PREVIEW_PROXY_DEFAULT;
+        let savedCustom = '';
+        try {
+            const s = localStorage.getItem('live_proxy');
+            if (s && PREVIEW_PROXY_TEMPLATES[s]) savedProxy = s;
+            savedCustom = localStorage.getItem('live_customProxy') || '';
+        } catch (e) { /* 隐私模式忽略 */ }
 
         const modal = document.createElement('div');
         modal.className = 'modal';
         modal.innerHTML = `
             <div class="modal-content preview-modal">
                 <h3>预览：${Utils.escapeHtml(channel.name || '')}</h3>
+                <div class="preview-proxy-row">
+                    <label class="form-label" for="preview-proxy">跨域代理</label>
+                    <select id="preview-proxy" class="form-control">
+                        <option value="https://proxy.corsfix.com/?{raw}">corsfix（直播透传）</option>
+                        <option value="https://proxy.cors.dev/{url}">cors.dev</option>
+                        <option value="https://ghfast.top/{url}">ghfast.top</option>
+                        <option value="__custom__">自定义</option>
+                        <option value="__settings__">使用设置中的代理前缀</option>
+                        <option value="">直连（不代理）</option>
+                    </select>
+                    <input type="text" id="preview-proxy-custom" class="form-control mono" placeholder="如 https://my-proxy/?url={url}" hidden>
+                </div>
                 <video id="preview-video" class="preview-video" controls autoplay></video>
+                <div class="preview-status" id="preview-status"></div>
                 <div class="flex flex-between mt-20">
                     <button id="preview-close" class="btn btn-danger">关闭</button>
                 </div>
@@ -928,32 +1011,77 @@ class UIHandler {
         document.body.appendChild(modal);
 
         const video = modal.querySelector('#preview-video');
-        const playHls = (src) => {
-            if (window.Hls && window.Hls.isSupported()) {
-                const hls = new window.Hls();
-                hls.loadSource(src);
-                hls.attachMedia(video);
-                hls.on(window.Hls.Events.ERROR, (e, data) => {
-                    if (data && data.fatal) this.showToast('播放失败，流可能不可用', 'error');
-                });
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = src;
+        const status = modal.querySelector('#preview-status');
+        const proxySelect = modal.querySelector('#preview-proxy');
+        const proxyCustom = modal.querySelector('#preview-proxy-custom');
+        proxySelect.value = savedProxy;
+        proxyCustom.value = savedCustom;
+        const syncCustomVisible = () => { proxyCustom.hidden = proxySelect.value !== '__custom__'; };
+        syncCustomVisible();
+
+        let hls = null;
+        const setStatus = (msg) => { status.textContent = msg || ''; };
+        const destroyHls = () => {
+            if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+            video.removeAttribute('src');
+            try { video.load(); } catch (e) {}
+        };
+
+        const playNow = () => {
+            destroyHls();
+            const tpl = previewProxyTemplate(proxySelect, proxyCustom, this.core);
+            const doPlay = (Hls) => {
+                if (Hls && Hls.isSupported()) {
+                    hls = new Hls({
+                        enableWorker: true,
+                        pLoader: previewPlaylistLoader(Hls.DefaultConfig.loader),
+                        xhrSetup: (xhr, reqUrl) => {
+                            const proxied = previewProxyUrl(reqUrl, tpl);
+                            if (proxied !== reqUrl) xhr.open('GET', proxied, true);
+                        }
+                    });
+                    hls.on(Hls.Events.ERROR, (e, data) => {
+                        if (data && data.fatal) {
+                            if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                                try { hls.recoverMediaError(); setStatus('正在恢复播放…'); return; } catch (err) {}
+                            }
+                            setStatus('播放失败：' + (data.details || '') + '，可尝试切换代理或线路');
+                            this.showToast('播放失败，流可能不可用', 'error');
+                        }
+                    });
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
+                    hls.loadSource(channel.url); // 传原始地址，代理与清单改写由 pLoader/xhrSetup 处理
+                    hls.attachMedia(video);
+                    setStatus('');
+                } else {
+                    video.src = previewProxyUrl(channel.url, tpl); // 原生 HLS 回退（Safari）
+                }
+            };
+
+            if (isM3u8) {
+                if (window.Hls && window.Hls.isSupported()) doPlay(window.Hls);
+                else this.loadHlsModule().then(() => doPlay(window.Hls));
             } else {
-                video.src = src;
+                video.src = previewProxyUrl(channel.url, tpl);
             }
         };
 
-        if (isM3u8) {
-            if (window.Hls && window.Hls.isSupported()) playHls(streamUrl);
-            else {
-                this.loadHlsModule().then(() => playHls(streamUrl));
-            }
-        } else {
-            video.src = streamUrl;
-        }
+        const reload = () => {
+            try {
+                localStorage.setItem('live_proxy', proxySelect.value);
+                if (proxySelect.value === '__custom__') localStorage.setItem('live_customProxy', proxyCustom.value.trim());
+            } catch (e) {}
+            syncCustomVisible();
+            playNow();
+        };
+        proxySelect.addEventListener('change', reload);
+        proxyCustom.addEventListener('change', () => { if (proxyCustom.value.trim()) reload(); });
 
-        modal.querySelector('#preview-close').addEventListener('click', () => modal.remove());
-        modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+        playNow();
+
+        const close = () => { destroyHls(); modal.remove(); };
+        modal.querySelector('#preview-close').addEventListener('click', close);
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
     }
 
     loadScript(src, globalName) {

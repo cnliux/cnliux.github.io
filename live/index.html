@@ -216,9 +216,14 @@
 
         .source-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 16px;
+            align-items: stretch;
         }
+
+        /* 虎牙/斗鱼卡片占满整行，避免出现孤行卡片导致排列不齐 */
+        .source-card--full { grid-column: 1 / -1; }
+        .source-card--full .stream-list { grid-template-columns: repeat(2, 1fr); }
 
         .source-card {
             background: #fff;
@@ -444,12 +449,125 @@
         @media (max-width: 900px) {
             .hero { grid-template-columns: 1fr; gap: 28px; }
             .hero-art { min-height: 180px; }
+            .source-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 560px) {
             .container { width: 92%; }
             .toolbar .count { margin-left: 0; width: 100%; }
             .source-grid, .channel-grid { grid-template-columns: 1fr; }
+            .source-card--full .stream-list { grid-template-columns: 1fr; }
+        }
+
+        /* ===== 频道播放器 ===== */
+        .player-dialog {
+            width: min(980px, 94vw);
+            max-height: 92vh;
+            border: 0;
+            border-radius: 18px;
+            padding: 0;
+            background: #0e1220;
+            color: #fff;
+            overflow: hidden;
+            box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8);
+        }
+        .player-dialog::backdrop { background: rgba(10, 14, 24, .72); }
+        .player-shell { display: flex; flex-direction: column; }
+        .player-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .09);
+        }
+        .player-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .player-title strong {
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 320px;
+        }
+        .player-group {
+            font-size: 12px;
+            color: #b9c1d8;
+            background: rgba(92, 103, 242, .2);
+            padding: 2px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .player-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .player-tools select,
+        .player-custom {
+            border: 1px solid rgba(255, 255, 255, .18);
+            background: #161b2c;
+            color: #e6e9f2;
+            border-radius: 8px;
+            padding: 6px 9px;
+            font: inherit;
+            font-size: 12.5px;
+        }
+        .player-custom { width: 210px; }
+        .player-dialog .btn-ghost {
+            background: rgba(255, 255, 255, .08);
+            border-color: rgba(255, 255, 255, .2);
+            color: #e6e9f2;
+        }
+        .player-dialog .btn-ghost:hover { color: #fff; border-color: rgba(125, 134, 255, .6); }
+        .player-video-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+        }
+        .player-video-wrap video { width: 100%; height: 100%; display: block; }
+        .player-lines {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 12px 16px;
+        }
+        .player-line {
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: transparent;
+            color: #cdd3e4;
+            border-radius: 999px;
+            padding: 5px 14px;
+            font: inherit;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: background-color .18s ease, color .18s ease;
+        }
+        .player-line:hover { background: rgba(255, 255, 255, .08); }
+        .player-line.active {
+            background: linear-gradient(135deg, #5c67f2, #7d86ff);
+            color: #fff;
+            border-color: transparent;
+        }
+        .player-status {
+            padding: 0 16px 14px;
+            font-size: 12.5px;
+            color: #9aa3bd;
+            min-height: 18px;
+            word-break: break-all;
+        }
+        .player-status a { color: #7d86ff; }
+        @media (max-width: 640px) {
+            .player-dialog { width: 96vw; max-height: 96vh; border-radius: 14px; }
+            .player-title strong { max-width: 160px; }
+            .player-custom { width: 100%; }
         }
     </style>
 <link rel="stylesheet" href="../bottom.css">
@@ -550,6 +668,16 @@
                     </div>
                 </article>
                 <article class="source-card">
+                    <div class="icon"><i class="fas fa-cube" aria-hidden="true"></i></div>
+                    <h3>tvbox.json</h3>
+                    <p class="desc">TVBox 订阅配置文件，可直接导入到 TVBox 使用。</p>
+                    <p class="meta">JSON · 约 3.6 KB</p>
+                    <div class="source-actions">
+                        <a class="btn btn-primary" href="../tvbox.json" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> 查看</a>
+                        <a class="btn btn-ghost" href="../tvbox.json" download><i class="fas fa-download" aria-hidden="true"></i> 下载</a>
+                    </div>
+                </article>
+                <article class="source-card source-card--full">
                     <div class="icon"><i class="fas fa-gamepad" aria-hidden="true"></i></div>
                     <h3>虎牙 / 斗鱼</h3>
                     <p class="desc">游戏直播源更新地址，点击下载即可获取最新的 M3U 频道列表。</p>
@@ -572,16 +700,6 @@
                         </div>
                     </div>
                     <p class="meta">M3U · 订阅更新地址，自动保持最新</p>
-                </article>
-                <article class="source-card">
-                    <div class="icon"><i class="fas fa-cube" aria-hidden="true"></i></div>
-                    <h3>tvbox.json</h3>
-                    <p class="desc">TVBox 订阅配置文件，可直接导入到 TVBox 使用。</p>
-                    <p class="meta">JSON · 约 3.6 KB</p>
-                    <div class="source-actions">
-                        <a class="btn btn-primary" href="../tvbox.json" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> 查看</a>
-                        <a class="btn btn-ghost" href="../tvbox.json" download><i class="fas fa-download" aria-hidden="true"></i> 下载</a>
-                    </div>
                 </article>
             </div>
         </section>
@@ -619,6 +737,34 @@
 <!-- FOOT:END -->
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="playerDialog" class="player-dialog" aria-label="频道播放器">
+        <div class="player-shell">
+            <div class="player-bar">
+                <div class="player-title">
+                    <strong id="playerName">—</strong>
+                    <span id="playerGroup" class="player-group">—</span>
+                </div>
+                <div class="player-tools">
+                    <label class="sr-only" for="playerProxy">跨域代理</label>
+                    <select id="playerProxy" aria-label="跨域代理">
+                        <option value="https://proxy.corsfix.com/?{raw}">corsfix（直播透传）</option>
+                        <option value="https://proxy.cors.dev/{url}">cors.dev</option>
+                        <option value="https://ghfast.top/{url}">ghfast.top</option>
+                        <option value="__custom__">自定义</option>
+                        <option value="">直连（不代理）</option>
+                    </select>
+                    <input id="playerCustomProxy" type="text" class="player-custom" placeholder="如 https://my-proxy/?url={url}" aria-label="自定义代理模板">
+                    <button type="button" id="playerClose" class="btn btn-ghost">关闭</button>
+                </div>
+            </div>
+            <div class="player-video-wrap">
+                <video id="playerVideo" controls playsinline preload="auto"></video>
+            </div>
+            <div class="player-lines" id="playerLines" role="tablist" aria-label="切换线路"></div>
+            <div class="player-status" id="playerStatus">就绪</div>
+        </div>
+    </dialog>
 
     <script src="channels.js"></script>
     <script>
@@ -711,9 +857,14 @@
 
             var actions = document.createElement("div");
             actions.className = "channel-actions";
+            var playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.className = "btn btn-primary";
+            playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> 播放';
+            playBtn.addEventListener("click", function () { openPlayer(channel); });
             var copyBtn = document.createElement("button");
             copyBtn.type = "button";
-            copyBtn.className = "btn btn-primary";
+            copyBtn.className = "btn btn-ghost";
             copyBtn.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i> 复制地址';
             copyBtn.addEventListener("click", function () { copy(channel.u[0]); });
             var openLink = document.createElement("a");
@@ -722,6 +873,7 @@
             openLink.target = "_blank";
             openLink.rel = "noopener";
             openLink.innerHTML = '<i class="fas fa-external-link-alt" aria-hidden="true"></i> 打开';
+            actions.appendChild(playBtn);
             actions.appendChild(copyBtn);
             actions.appendChild(openLink);
 
@@ -827,6 +979,247 @@
                 });
             });
         }
+
+        // ===== 频道播放器：hls.js + 跨域代理（xhrSetup 改写全部请求，解决相对切片路径） =====
+        var PROXY_TEMPLATES = {
+            "https://proxy.corsfix.com/?{raw}": 1,
+            "https://proxy.cors.dev/{url}": 1,
+            "https://ghfast.top/{url}": 1,
+            "__custom__": 1
+        };
+        var PROXY_DEFAULT = "https://proxy.corsfix.com/?{raw}";
+        var playerHls = null;
+        var currentChannel = null;
+        var currentLine = 0;
+        var hlsModulePromise = null;
+
+        var playerDialog = document.getElementById("playerDialog");
+        var playerVideo = document.getElementById("playerVideo");
+        var playerName = document.getElementById("playerName");
+        var playerGroup = document.getElementById("playerGroup");
+        var playerLines = document.getElementById("playerLines");
+        var playerStatus = document.getElementById("playerStatus");
+        var playerProxy = document.getElementById("playerProxy");
+        var playerCustom = document.getElementById("playerCustomProxy");
+        var playerClose = document.getElementById("playerClose");
+
+        function resolveProxyTemplate() {
+            var v = playerProxy.value;
+            if (v === "__custom__") return playerCustom.value.trim() || null;
+            return v || null;
+        }
+
+        function proxyUrl(url) {
+            var tpl = resolveProxyTemplate();
+            if (!tpl) return url;
+            if (tpl.indexOf("{raw}") !== -1) return tpl.split("{raw}").join(url);
+            if (tpl.indexOf("{url}") !== -1) return tpl.replace("{url}", encodeURIComponent(url));
+            return tpl.replace(/\/?$/, "/") + encodeURIComponent(url);
+        }
+
+        function saveProxyPref() {
+            try {
+                localStorage.setItem("live_proxy", playerProxy.value);
+                if (playerProxy.value === "__custom__") localStorage.setItem("live_customProxy", playerCustom.value.trim());
+            } catch (e) { /* 隐私模式等场景忽略 */ }
+        }
+
+        function updateProxyVisibility() {
+            playerCustom.hidden = playerProxy.value !== "__custom__";
+        }
+
+        function initProxyPref() {
+            try {
+                var saved = localStorage.getItem("live_proxy");
+                playerProxy.value = (saved && PROXY_TEMPLATES[saved]) ? saved : PROXY_DEFAULT;
+                if (playerProxy.value === "__custom__") playerCustom.value = localStorage.getItem("live_customProxy") || "";
+                updateProxyVisibility();
+            } catch (e) { updateProxyVisibility(); }
+        }
+
+        function destroyPlayer() {
+            if (playerHls) { playerHls.destroy(); playerHls = null; }
+            playerVideo.removeAttribute("src");
+            playerVideo.load();
+        }
+
+        function loadHlsCdn() {
+            return new Promise(function (resolve, reject) {
+                if (window.Hls && window.Hls.isSupported) { resolve(window.Hls); return; }
+                var s = document.createElement("script");
+                s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+                s.onload = function () { resolve(window.Hls || null); };
+                s.onerror = function () { reject(new Error("无法加载 hls.js")); };
+                document.head.appendChild(s);
+            });
+        }
+
+        function loadHlsModule() {
+            if (window.Hls && window.Hls.isSupported) return Promise.resolve(window.Hls);
+            if (hlsModulePromise) return hlsModulePromise;
+            hlsModulePromise = import("../m3u/js/hls.js")
+                .then(function (m) {
+                    var Hls = (m && m.default) || m;
+                    if (Hls && Hls.isSupported) { window.Hls = Hls; return Hls; }
+                    return loadHlsCdn();
+                })
+                .catch(function () { return loadHlsCdn(); });
+            return hlsModulePromise;
+        }
+
+        function detectKind(url) {
+            if (/\.m3u8(\?|$)/i.test(url)) return "hls";
+            if (/\.(mp4|webm|ogg|ogv|m4v|mov|mp3|aac|flv)(\?|$)/i.test(url)) return "file";
+            if (/videojs\.php|\.php(\?|$)/i.test(url)) return "page";
+            return "hls"; // 未知类型按 HLS 尝试（直播源绝大多数是 m3u8）
+        }
+
+        // 把清单中的相对地址（切片、子清单、KEY/MAP URI）改写为基于原始目标的绝对 URL。
+        // 否则 hls.js 会以代理 URL 为基准解析相对路径，导致二次代理请求 400。
+        function absolutizePlaylist(text, baseUrl) {
+            return text.split("\n").map(function (line) {
+                var t = line.trim();
+                if (!t) return line;
+                if (t.charAt(0) === "#") {
+                    // 标签内嵌 URI="..."，如 EXT-X-KEY / EXT-X-MAP / EXT-X-MEDIA
+                    return line.replace(/URI="([^"]+)"/g, function (m, u) {
+                        if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(u) || u.indexOf("data:") === 0) return m;
+                        try { return 'URI="' + new URL(u, baseUrl).href + '"'; } catch (e) { return m; }
+                    });
+                }
+                if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(t) || t.indexOf("data:") === 0) return line;
+                try { return new URL(t, baseUrl).href; } catch (e) { return line; }
+            }).join("\n");
+        }
+
+        function makePlaylistLoader(BaseLoader) {
+            return function (config) {
+                this.loader = new BaseLoader(config);
+                this.load = function (ctx, cfg, callbacks) {
+                    var orig = callbacks.onSuccess;
+                    var wrapped = Object.assign({}, callbacks, {
+                        onSuccess: function (resp, stats, c, net) {
+                            try {
+                                // 强制以原始 URL 作为基准，避免 hls.js 用代理 URL 触发二次代理
+                                resp.url = ctx.url;
+                                if (typeof resp.data === "string" && resp.data.indexOf("#EXTM3U") === 0) {
+                                    resp.data = absolutizePlaylist(resp.data, ctx.url);
+                                }
+                            } catch (e) { /* 改写失败按原文解析 */ }
+                            orig(resp, stats, c, net);
+                        }
+                    });
+                    this.loader.load(ctx, cfg, wrapped);
+                };
+                this.abort = function () { this.loader.abort(); };
+                this.destroy = function () { this.loader.destroy(); };
+            };
+        }
+
+        function loadHlsPloader() {
+            return function (config) {
+                var Base = config.loader;
+                var Wrapper = makePlaylistLoader(Base);
+                return new Wrapper(config);
+            };
+        }
+
+        function loadLine(index) {
+            var ch = currentChannel;
+            if (!ch || !ch.u[index]) return;
+            currentLine = index;
+            var btns = playerLines.querySelectorAll(".player-line");
+            for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", i === index);
+
+            destroyPlayer();
+            var url = ch.u[index];
+            var kind = detectKind(url);
+
+            if (kind === "page") {
+                playerStatus.innerHTML = '该线路是网页播放器，请在 <a href="' + url + '" target="_blank" rel="noopener">新标签页打开</a> 查看。';
+                return;
+            }
+            if (kind === "file") {
+                playerVideo.src = proxyUrl(url);
+                playerStatus.textContent = "正在播放：" + url;
+                playerVideo.play().catch(function () {});
+                return;
+            }
+            // HLS
+            playerStatus.textContent = "正在加载 hls.js…";
+            loadHlsModule().then(function (Hls) {
+                if (Hls && Hls.isSupported) {
+                    playerHls = new Hls({
+                        enableWorker: true,
+                        pLoader: loadHlsPloader(),
+                        xhrSetup: function (xhr, reqUrl) {
+                            var proxied = proxyUrl(reqUrl);
+                            if (proxied !== reqUrl) xhr.open("GET", proxied, true);
+                        }
+                    });
+                    playerHls.on(Hls.Events.MANIFEST_PARSED, function () {
+                        playerStatus.textContent = "已连接，正在缓冲…";
+                        playerVideo.play().catch(function () {
+                            playerStatus.textContent = "已连接，点击 ▶ 开始播放";
+                        });
+                    });
+                    playerHls.on(Hls.Events.ERROR, function (evt, data) {
+                        if (data && data.fatal) {
+                            // 按官方错误恢复流程：mediaError 尝试恢复，其余提示切换代理或线路
+                            if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                                try { playerHls.recoverMediaError(); playerStatus.textContent = "正在恢复播放…"; return; } catch (e) {}
+                            }
+                            playerStatus.textContent = "播放出错：" + (data.type || "") + " · " + (data.details || "") + "，可尝试切换代理或线路。";
+                        } else {
+                            playerStatus.textContent = "正在重试…";
+                        }
+                    });
+                    playerHls.loadSource(url);
+                    playerHls.attachMedia(playerVideo);
+                } else {
+                    playerVideo.src = proxyUrl(url);
+                    playerStatus.textContent = "当前浏览器不支持 HLS.js，已用原生播放（建议直连）。";
+                    playerVideo.play().catch(function () {});
+                }
+            }).catch(function (err) {
+                playerStatus.textContent = "hls.js 加载失败：" + (err && err.message ? err.message : err);
+            });
+        }
+
+        function openPlayer(channel) {
+            currentChannel = channel;
+            currentLine = 0;
+            playerName.textContent = channel.n;
+            playerGroup.textContent = channel.g || "";
+            playerLines.innerHTML = "";
+            channel.u.forEach(function (item, i) {
+                var b = document.createElement("button");
+                b.type = "button";
+                b.className = "player-line" + (i === 0 ? " active" : "");
+                b.textContent = "线路 " + (i + 1);
+                b.title = item;
+                b.setAttribute("role", "tab");
+                b.addEventListener("click", function () { loadLine(i); });
+                playerLines.appendChild(b);
+            });
+            if (!playerDialog.open) playerDialog.showModal();
+            loadLine(0);
+        }
+
+        playerClose.addEventListener("click", function () { playerDialog.close(); });
+        playerDialog.addEventListener("close", function () { destroyPlayer(); });
+        playerProxy.addEventListener("change", function () {
+            updateProxyVisibility();
+            saveProxyPref();
+            if (currentChannel) loadLine(currentLine);
+        });
+        playerCustom.addEventListener("input", function () { saveProxyPref(); });
+        playerCustom.addEventListener("change", function () {
+            saveProxyPref();
+            if (currentChannel) loadLine(currentLine);
+        });
+
+        initProxyPref();
 
         bindStreamActions();
         render(true);
