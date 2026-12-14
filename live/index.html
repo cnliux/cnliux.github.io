@@ -985,7 +985,8 @@
             "https://proxy.corsfix.com/?{raw}": 1,
             "https://proxy.cors.dev/{url}": 1,
             "https://ghfast.top/{url}": 1,
-            "__custom__": 1
+            "__custom__": 1,
+            "": 1
         };
         var PROXY_DEFAULT = "https://proxy.corsfix.com/?{raw}";
         var playerHls = null;
@@ -1036,8 +1037,8 @@
         function initProxyPref() {
             try {
                 var saved = localStorage.getItem("live_proxy");
-                playerProxy.value = (saved && PROXY_TEMPLATES[saved]) ? saved : PROXY_DEFAULT;
-                if (playerProxy.value === "__custom__") playerCustom.value = localStorage.getItem("live_customProxy") || "";
+                playerProxy.value = (saved !== null && Object.prototype.hasOwnProperty.call(PROXY_TEMPLATES, saved)) ? saved : PROXY_DEFAULT;
+                playerCustom.value = localStorage.getItem("live_customProxy") || "";
                 updateProxyVisibility();
             } catch (e) { updateProxyVisibility(); }
         }
@@ -1158,6 +1159,22 @@
             proxyCandidates = candidates;
             proxyTry = 0;
             tplOverride = null;
+            // https 流优先走原生直接播放：video 标签播放不触发 CORS、也没有混合内容拦截，
+            // 大多数 https CDN 源可直接播放（Safari 原生支持 HLS，Chrome/Edge 走 hls.js 时再考虑代理）。
+            if (/^https:\/\//i.test(url)) {
+                var onNativeError = function () {
+                    playerVideo.removeEventListener("error", onNativeError);
+                    playerStatus.textContent = "https 直连失败，改用 hls.js + 代理重试…";
+                    startHls(url);
+                };
+                playerVideo.addEventListener("error", onNativeError);
+                playerVideo.src = url;
+                playerStatus.textContent = "正在尝试 https 直连…";
+                playerVideo.play().catch(function () {
+                    // 自动播放被拦截或加载慢：等待用户点击播放，若出错则走 onNativeError 回退
+                });
+                return;
+            }
             playerStatus.textContent = "正在加载 hls.js…";
             startHls(url);
         }
@@ -1192,10 +1209,15 @@
                                 } catch (e) {}
                             }
                             // 网络类致命错误：自动切换下一个代理重试
-                            var canFallback = proxyTry + 1 < proxyCandidates.length;
+                            var nextIdx = proxyTry + 1;
+                            var nextTpl = nextIdx < proxyCandidates.length ? proxyCandidates[nextIdx] : null;
+                            // http 明流程在 https 页面直连必然被浏览器拦截（混合内容），
+                            // 直接跳过「直连」这项，省一次注定失败的请求，跳到可操作的错误提示。
+                            if (/^http:\/\//i.test(url) && nextTpl === "") { nextTpl = null; nextIdx = proxyCandidates.length; }
+                            var canFallback = nextIdx < proxyCandidates.length;
                             if (canFallback) {
-                                proxyTry++;
-                                tplOverride = proxyCandidates[proxyTry];
+                                proxyTry = nextIdx;
+                                tplOverride = nextTpl;
                                 var tplName = tplOverride ? (tplOverride.indexOf("corsfix") !== -1 ? "corsfix" : tplOverride.indexOf("cors.dev") !== -1 ? "cors.dev" : tplOverride.indexOf("ghfast") !== -1 ? "ghfast.top" : "自定义") : "直连";
                                 playerStatus.textContent = "连接失败，自动切换代理重试（" + tplName + "，" + (proxyTry + 1) + "/" + proxyCandidates.length + "）…";
                                 var dead = playerHls;
@@ -1206,7 +1228,15 @@
                                 }, 60);
                                 return;
                             }
-                            playerStatus.textContent = "播放出错：" + (data.type || "") + " · " + (data.details || "") + "，可尝试切换代理或线路。";
+                            // 已把所有代理降级项都试过仍失败：给出可操作的根因提示。
+                            // 网页运行在 HTTPS，若线路是 http:// 源，浏览器会因“混合内容”+CORS
+                            // 直接拦截，且多数公共 CORS 代理会拒绝转发“裸 IP:端口”的 HTTP 流，
+                            // 因此只能换用 https 线路或在本地播放器打开。
+                            if (/^http:\/\//i.test(url)) {
+                                playerStatus.innerHTML = '播放失败：<b>该线路是 http 明文流</b>。当前页面在 https 下，浏览器会拦截 http 跨域拉流，公共代理也常拒绝裸 IP:端口源。建议切换到其它线路，或在 <a href="' + url + '" target="_blank" rel="noopener">新标签页</a> 用本地播放器验证该源是否在线。<br><small>（' + (data.details || data.type || "") + '）</small>';
+                            } else {
+                                playerStatus.textContent = "播放出错：" + (data.type || "") + " · " + (data.details || "") + "，可尝试切换代理或线路。";
+                            }
                         } else {
                             playerStatus.textContent = "正在重试…";
                             if (playerVideo.paused) playerVideo.play().catch(function () {});
