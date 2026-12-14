@@ -748,11 +748,10 @@
                 <div class="player-tools">
                     <label class="sr-only" for="playerProxy">跨域代理</label>
                     <select id="playerProxy" aria-label="跨域代理">
-                        <option value="https://proxy.corsfix.com/?{raw}">corsfix（直播透传）</option>
-                        <option value="https://proxy.cors.dev/{url}">cors.dev</option>
-                        <option value="https://ghfast.top/{url}">ghfast.top</option>
+                        <option value="">直连（推荐）</option>
+                        <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
+                        <option value="https://proxy.corsfix.com/?{raw}">corsfix（本地开发可用）</option>
                         <option value="__custom__">自定义</option>
-                        <option value="">直连（不代理）</option>
                     </select>
                     <input id="playerCustomProxy" type="text" class="player-custom" placeholder="如 https://my-proxy/?url={url}" aria-label="自定义代理模板">
                     <button type="button" id="playerClose" class="btn btn-ghost">关闭</button>
@@ -981,14 +980,16 @@
         }
 
         // ===== 频道播放器：hls.js + 跨域代理（xhrSetup 改写全部请求，解决相对切片路径） =====
+        // 2026-12 实测：corsfix 对未注册域名（含生产站）返回 403，仅本地开发可用；
+        // cors.dev 已无响应；ghfast.top 只透传 GitHub 文件；公共代理大多不可用，
+        // 故默认直连（https 原生播放 + 有 CORS 头的源），其余按需手选或走降级链。
         var PROXY_TEMPLATES = {
             "https://proxy.corsfix.com/?{raw}": 1,
-            "https://proxy.cors.dev/{url}": 1,
             "https://ghfast.top/{url}": 1,
             "__custom__": 1,
             "": 1
         };
-        var PROXY_DEFAULT = "https://proxy.corsfix.com/?{raw}";
+        var PROXY_DEFAULT = "";
         var playerHls = null;
         var currentChannel = null;
         var currentLine = 0;
@@ -997,6 +998,7 @@
         var proxyCandidates = [];
         var proxyTry = 0;
         var tplOverride = null;
+        var nativeErrorHandler = null;
 
         var playerDialog = document.getElementById("playerDialog");
         var playerVideo = document.getElementById("playerVideo");
@@ -1043,7 +1045,15 @@
             } catch (e) { updateProxyVisibility(); }
         }
 
+        function clearNativeErrorHandler() {
+            if (nativeErrorHandler) {
+                playerVideo.removeEventListener("error", nativeErrorHandler);
+                nativeErrorHandler = null;
+            }
+        }
+
         function destroyPlayer() {
+            clearNativeErrorHandler();
             if (playerHls) { playerHls.destroy(); playerHls = null; }
             playerVideo.removeAttribute("src");
             playerVideo.load();
@@ -1108,8 +1118,12 @@
                             try {
                                 // 强制以原始 URL 作为基准，避免 hls.js 用代理 URL 触发二次代理
                                 resp.url = ctx.url;
-                                if (typeof resp.data === "string" && resp.data.indexOf("#EXTM3U") === 0) {
-                                    resp.data = absolutizePlaylist(resp.data, ctx.url);
+                                if (typeof resp.data === "string") {
+                                    // 先剥掉 BOM，否则 #EXTM3U 前缀判断和逐行改写都会失效
+                                    if (resp.data.charCodeAt(0) === 0xFEFF) resp.data = resp.data.slice(1);
+                                    if (resp.data.indexOf("#EXTM3U") === 0) {
+                                        resp.data = absolutizePlaylist(resp.data, ctx.url);
+                                    }
                                 }
                             } catch (e) { /* 改写失败按原文解析 */ }
                             orig(resp, stats, c, net);
@@ -1138,6 +1152,9 @@
             for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", i === index);
 
             destroyPlayer();
+            // 切线路时重置代理降级状态，避免上一次 HLS 降级链的 tplOverride 残留到新线路
+            tplOverride = null;
+            proxyTry = 0;
             var url = ch.u[index];
             var kind = detectKind(url);
 
@@ -1151,23 +1168,23 @@
                 playerVideo.play().catch(function () {});
                 return;
             }
-            // HLS：代理降级链（当前选择 → corsfix → cors.dev → ghfast → 直连），清单失败自动换代理重试
+            // HLS：代理降级链（当前选择 → 直连 → corsfix → ghfast），清单失败自动换代理重试
             var candidates = [];
-            [resolveProxyTemplate(), PROXY_DEFAULT, "https://proxy.cors.dev/{url}", "https://ghfast.top/{url}", ""].forEach(function (t) {
+            // resolveProxyTemplate 对「直连/自定义留空」返回 null，需归一为 "" 才能与链尾的直连项去重
+            [resolveProxyTemplate() || "", PROXY_DEFAULT, "https://proxy.corsfix.com/?{raw}", "https://ghfast.top/{url}", ""].forEach(function (t) {
                 if (candidates.indexOf(t) === -1) candidates.push(t);
             });
             proxyCandidates = candidates;
-            proxyTry = 0;
-            tplOverride = null;
             // https 流优先走原生直接播放：video 标签播放不触发 CORS、也没有混合内容拦截，
             // 大多数 https CDN 源可直接播放（Safari 原生支持 HLS，Chrome/Edge 走 hls.js 时再考虑代理）。
             if (/^https:\/\//i.test(url)) {
-                var onNativeError = function () {
-                    playerVideo.removeEventListener("error", onNativeError);
+                clearNativeErrorHandler();
+                nativeErrorHandler = function () {
+                    clearNativeErrorHandler();
                     playerStatus.textContent = "https 直连失败，改用 hls.js + 代理重试…";
                     startHls(url);
                 };
-                playerVideo.addEventListener("error", onNativeError);
+                playerVideo.addEventListener("error", nativeErrorHandler);
                 playerVideo.src = url;
                 playerStatus.textContent = "正在尝试 https 直连…";
                 playerVideo.play().catch(function () {
@@ -1218,7 +1235,7 @@
                             if (canFallback) {
                                 proxyTry = nextIdx;
                                 tplOverride = nextTpl;
-                                var tplName = tplOverride ? (tplOverride.indexOf("corsfix") !== -1 ? "corsfix" : tplOverride.indexOf("cors.dev") !== -1 ? "cors.dev" : tplOverride.indexOf("ghfast") !== -1 ? "ghfast.top" : "自定义") : "直连";
+                                var tplName = tplOverride ? (tplOverride.indexOf("corsfix") !== -1 ? "corsfix" : tplOverride.indexOf("ghfast") !== -1 ? "ghfast.top" : "自定义") : "直连";
                                 playerStatus.textContent = "连接失败，自动切换代理重试（" + tplName + "，" + (proxyTry + 1) + "/" + proxyCandidates.length + "）…";
                                 var dead = playerHls;
                                 setTimeout(function () {

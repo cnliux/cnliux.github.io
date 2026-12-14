@@ -1,12 +1,14 @@
 // ===== 预览播放器跨域代理（与直播页 live/index.html 同一套机制，共用 live_proxy 偏好） =====
+// 2026-12 实测：corsfix 对未注册域名（含生产站）403，仅本地开发可用；cors.dev 已无响应；
+// ghfast.top 只透传 GitHub 文件。默认直连，其余按需手选。
 const PREVIEW_PROXY_TEMPLATES = {
     'https://proxy.corsfix.com/?{raw}': 1,
-    'https://proxy.cors.dev/{url}': 1,
     'https://ghfast.top/{url}': 1,
     '__custom__': 1,
-    '__settings__': 1
+    '__settings__': 1,
+    '': 1
 };
-const PREVIEW_PROXY_DEFAULT = 'https://proxy.corsfix.com/?{raw}';
+const PREVIEW_PROXY_DEFAULT = '';
 
 function previewProxyTemplate(select, customInput, core) {
     const v = select.value;
@@ -49,8 +51,12 @@ function previewPlaylistLoader(BaseLoader) {
                     try {
                         // 强制以原始 URL 作为基准，避免 hls.js 用代理 URL 触发二次代理
                         resp.url = ctx.url;
-                        if (typeof resp.data === 'string' && resp.data.indexOf('#EXTM3U') === 0) {
-                            resp.data = previewAbsolutizePlaylist(resp.data, ctx.url);
+                        if (typeof resp.data === 'string') {
+                            // 先剥掉 BOM，否则 #EXTM3U 前缀判断和逐行改写都会失效
+                            if (resp.data.charCodeAt(0) === 0xFEFF) resp.data = resp.data.slice(1);
+                            if (resp.data.indexOf('#EXTM3U') === 0) {
+                                resp.data = previewAbsolutizePlaylist(resp.data, ctx.url);
+                            }
                         }
                     } catch (e) { /* 改写失败按原文解析 */ }
                     orig(resp, stats, c, net);
@@ -976,7 +982,7 @@ class UIHandler {
         if (!channel || !channel.url) return;
         const isM3u8 = /\.m3u8(\?|$)/i.test(channel.url);
 
-        // 代理偏好与直播页共用 live_proxy，默认 corsfix（实测可透传 IP 直连 HLS 清单与切片）
+        // 代理偏好与直播页共用 live_proxy，默认直连
         let savedProxy = PREVIEW_PROXY_DEFAULT;
         let savedCustom = '';
         try {
@@ -993,12 +999,11 @@ class UIHandler {
                 <div class="preview-proxy-row">
                     <label class="form-label" for="preview-proxy">跨域代理</label>
                     <select id="preview-proxy" class="form-control">
-                        <option value="https://proxy.corsfix.com/?{raw}">corsfix（直播透传）</option>
-                        <option value="https://proxy.cors.dev/{url}">cors.dev</option>
-                        <option value="https://ghfast.top/{url}">ghfast.top</option>
+                        <option value="">直连（推荐）</option>
+                        <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
+                        <option value="https://proxy.corsfix.com/?{raw}">corsfix（本地开发可用）</option>
                         <option value="__custom__">自定义</option>
                         <option value="__settings__">使用设置中的代理前缀</option>
-                        <option value="">直连（不代理）</option>
                     </select>
                     <input type="text" id="preview-proxy-custom" class="form-control mono" placeholder="如 https://my-proxy/?url={url}" hidden>
                 </div>

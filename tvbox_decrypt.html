@@ -106,10 +106,9 @@
         <input type="text" id="url" placeholder="https://...">
       </div>
       <div class="narrow">
-        <label>跨域代理（直连失败再选；2026-12 实测可用）</label>
+        <label>跨域代理（直连失败再选）</label>
         <select id="proxy">
-          <option value="">直连</option>
-          <option value="https://proxy.cors.dev/{url}" selected>cors.dev（通用，免密）</option>
+          <option value="" selected>直连</option>
           <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
           <option value="__custom__">自定义…</option>
         </select>
@@ -495,8 +494,8 @@ $("btnFetch").onclick = async function () {
     await runFlow(url, text);
   } catch (e) {
     msg("err", "拉取失败：" + e.message +
-      "\n\n提示：直连只对开放 CORS 的源（GitHub raw / jsDelivr 等）有效，" +
-      "一般源请选 cors.dev；GitHub 源可用 ghfast.top；也可选「自定义」填自己的代理模板（用 {url} 占位）。" +
+      "\n\n提示：直连只对开放 CORS 的源（GitHub raw / jsDelivr 等）有效；" +
+      "GitHub 源可用 ghfast.top 加速；其它源可选「自定义」填自己的代理模板（用 {url} 占位）。" +
       "\n若始终失败，用「方式二」把接口文本粘贴进来（浏览器另开标签页打开接口地址→全选复制）。");
   }
   btn.disabled = false;
