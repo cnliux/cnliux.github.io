@@ -358,7 +358,10 @@
         setStatus("busy");
         var cached = readCache();
         if (cached.length && !state.loaded) {
+            // 先渲染本地缓存，留言立即上墙，无需等远端同步；
+            // 后台拉取成功后会用最新数据覆盖。
             state.messages = cached;
+            state.loaded = true;
             render();
         }
         try {

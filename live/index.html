@@ -349,6 +349,8 @@
             padding: 14px 16px;
             background: #fff;
             box-shadow: 0 10px 24px -20px rgba(27, 34, 51, .55);
+            /* 允许网格项收缩，避免超长频道地址把卡片撑破、产生横向溢出 */
+            min-width: 0;
         }
 
         .channel-head {
