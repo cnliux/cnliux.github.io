@@ -4,11 +4,19 @@
 const PREVIEW_PROXY_TEMPLATES = {
     'https://proxy.corsfix.com/?{raw}': 1,
     'https://ghfast.top/{url}': 1,
+    '__jsdelivr__': 1,
     '__custom__': 1,
     '__settings__': 1,
     '': 1
 };
 const PREVIEW_PROXY_DEFAULT = '';
+
+// raw.githubusercontent.com/{user}/{repo}/{branch}/{path} → cdn.jsdelivr.net/gh/{user}/{repo}@{branch}/{path}
+// 非匹配 URL 原样返回（等于直连该地址）
+function toJsdelivrUrl(url) {
+    const m = /^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i.exec(url);
+    return m ? `https://cdn.jsdelivr.net/gh/${m[1]}/${m[2]}@${m[3]}/${m[4]}` : url;
+}
 
 function previewProxyTemplate(select, customInput, core) {
     const v = select.value;
@@ -19,6 +27,7 @@ function previewProxyTemplate(select, customInput, core) {
 
 function previewProxyUrl(url, tpl) {
     if (!tpl) return url;
+    if (tpl === '__jsdelivr__') return toJsdelivrUrl(url);
     if (tpl.indexOf('{raw}') !== -1) return tpl.split('{raw}').join(url);
     if (tpl.indexOf('{url}') !== -1) return tpl.replace('{url}', encodeURIComponent(url));
     return tpl + url; // 前缀代理，与设置页 CORS代理前缀行为一致
@@ -1001,6 +1010,7 @@ class UIHandler {
                     <select id="preview-proxy" class="form-control">
                         <option value="">直连（推荐）</option>
                         <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
+                        <option value="__jsdelivr__">jsDelivr（GitHub 源镜像）</option>
                         <option value="https://proxy.corsfix.com/?{raw}">corsfix（本地开发可用）</option>
                         <option value="__custom__">自定义</option>
                         <option value="__settings__">使用设置中的代理前缀</option>

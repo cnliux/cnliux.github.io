@@ -110,6 +110,7 @@
         <select id="proxy">
           <option value="" selected>直连</option>
           <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
+          <option value="__jsdelivr__">jsDelivr（GitHub 源镜像）</option>
           <option value="__custom__">自定义…</option>
         </select>
         <input type="text" id="customProxy" class="hidden"
@@ -437,7 +438,12 @@ async function fetchVia(url, proxyTpl) {
     if (!tpl) throw new Error("请先填写自定义代理模板（用 {url} 占位目标地址，或直接粘贴目标地址）");
   }
   var target;
-  if (tpl) {
+  if (tpl === "__jsdelivr__") {
+    // raw.githubusercontent.com/{user}/{repo}/{branch}/{path} → cdn.jsdelivr.net/gh/{user}/{repo}@{branch}/{path}
+    var m = /^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i.exec(url);
+    if (!m) throw new Error("jsDelivr 仅支持 GitHub raw 地址（raw.githubusercontent.com/用户/仓库/分支/文件），其它地址请改用直连或自定义代理");
+    target = "https://cdn.jsdelivr.net/gh/" + m[1] + "/" + m[2] + "@" + m[3] + "/" + m[4];
+  } else if (tpl) {
     if (tpl.indexOf("{url}") >= 0) target = tpl.replace("{url}", encodeURIComponent(url));
     else target = tpl.replace(/\/?$/, "/") + encodeURIComponent(url);  // 前缀式代理
   } else {
@@ -495,7 +501,8 @@ $("btnFetch").onclick = async function () {
   } catch (e) {
     msg("err", "拉取失败：" + e.message +
       "\n\n提示：直连只对开放 CORS 的源（GitHub raw / jsDelivr 等）有效；" +
-      "GitHub 源可用 ghfast.top 加速；其它源可选「自定义」填自己的代理模板（用 {url} 占位）。" +
+      "GitHub raw 源被墙或不通时选「ghfast.top」或「jsDelivr」（GitHub 源镜像）；" +
+      "其它源可选「自定义」填自己的代理模板（用 {url} 占位）。" +
       "\n若始终失败，用「方式二」把接口文本粘贴进来（浏览器另开标签页打开接口地址→全选复制）。");
   }
   btn.disabled = false;

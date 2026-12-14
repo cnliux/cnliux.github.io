@@ -750,6 +750,7 @@
                     <select id="playerProxy" aria-label="跨域代理">
                         <option value="">直连（推荐）</option>
                         <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
+                        <option value="__jsdelivr__">jsDelivr（GitHub 源镜像）</option>
                         <option value="https://proxy.corsfix.com/?{raw}">corsfix（本地开发可用）</option>
                         <option value="__custom__">自定义</option>
                     </select>
@@ -986,10 +987,18 @@
         var PROXY_TEMPLATES = {
             "https://proxy.corsfix.com/?{raw}": 1,
             "https://ghfast.top/{url}": 1,
+            "__jsdelivr__": 1,
             "__custom__": 1,
             "": 1
         };
         var PROXY_DEFAULT = "";
+
+        // raw.githubusercontent.com/{user}/{repo}/{branch}/{path} → cdn.jsdelivr.net/gh/{user}/{repo}@{branch}/{path}
+        // 非匹配 URL 原样返回（等于直连该地址）
+        function toJsdelivrUrl(url) {
+            var m = /^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i.exec(url);
+            return m ? "https://cdn.jsdelivr.net/gh/" + m[1] + "/" + m[2] + "@" + m[3] + "/" + m[4] : url;
+        }
         var playerHls = null;
         var currentChannel = null;
         var currentLine = 0;
@@ -1020,6 +1029,7 @@
         function proxyUrl(url) {
             var tpl = resolveProxyTemplate();
             if (!tpl) return url;
+            if (tpl === "__jsdelivr__") return toJsdelivrUrl(url);
             if (tpl.indexOf("{raw}") !== -1) return tpl.split("{raw}").join(url);
             if (tpl.indexOf("{url}") !== -1) return tpl.replace("{url}", encodeURIComponent(url));
             return tpl.replace(/\/?$/, "/") + encodeURIComponent(url);
@@ -1168,10 +1178,10 @@
                 playerVideo.play().catch(function () {});
                 return;
             }
-            // HLS：代理降级链（当前选择 → 直连 → corsfix → ghfast），清单失败自动换代理重试
+            // HLS：代理降级链（当前选择 → 直连 → corsfix → ghfast → jsDelivr），清单失败自动换代理重试
             var candidates = [];
             // resolveProxyTemplate 对「直连/自定义留空」返回 null，需归一为 "" 才能与链尾的直连项去重
-            [resolveProxyTemplate() || "", PROXY_DEFAULT, "https://proxy.corsfix.com/?{raw}", "https://ghfast.top/{url}", ""].forEach(function (t) {
+            [resolveProxyTemplate() || "", PROXY_DEFAULT, "https://proxy.corsfix.com/?{raw}", "https://ghfast.top/{url}", "__jsdelivr__", ""].forEach(function (t) {
                 if (candidates.indexOf(t) === -1) candidates.push(t);
             });
             proxyCandidates = candidates;
@@ -1235,7 +1245,7 @@
                             if (canFallback) {
                                 proxyTry = nextIdx;
                                 tplOverride = nextTpl;
-                                var tplName = tplOverride ? (tplOverride.indexOf("corsfix") !== -1 ? "corsfix" : tplOverride.indexOf("ghfast") !== -1 ? "ghfast.top" : "自定义") : "直连";
+                                var tplName = tplOverride ? (tplOverride.indexOf("corsfix") !== -1 ? "corsfix" : tplOverride.indexOf("ghfast") !== -1 ? "ghfast.top" : tplOverride.indexOf("__jsdelivr__") !== -1 ? "jsDelivr" : "自定义") : "直连";
                                 playerStatus.textContent = "连接失败，自动切换代理重试（" + tplName + "，" + (proxyTry + 1) + "/" + proxyCandidates.length + "）…";
                                 var dead = playerHls;
                                 setTimeout(function () {
