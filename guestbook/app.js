@@ -594,7 +594,14 @@
             $("#meAvatar").textContent = initial(this.value);
         });
 
-        $("#message").addEventListener("input", updateCounter);
+        // 留言输入框随内容自动增高（写留言区域自适应内容大小）
+        function autoGrowMessage() {
+            var ta = $("#message");
+            if (!ta) return;
+            ta.style.height = "auto";
+            ta.style.height = Math.min(Math.max(ta.scrollHeight, 126), 420) + "px";
+        }
+        $("#message").addEventListener("input", function () { updateCounter(); autoGrowMessage(); });
         $("#message").addEventListener("keydown", function (event) {
             if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
                 event.preventDefault();
@@ -623,6 +630,7 @@
         bindEmojiPicker();
         bindDialog();
         updateCounter();
+        autoGrowMessage();
 
         document.addEventListener("visibilitychange", function () {
             if (document.visibilityState === "visible" && Date.now() - lastLoad > 60000) {

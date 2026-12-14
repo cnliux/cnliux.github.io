@@ -992,6 +992,10 @@
         var currentChannel = null;
         var currentLine = 0;
         var hlsModulePromise = null;
+        // 代理降级链：清单加载失败时自动按顺序切换
+        var proxyCandidates = [];
+        var proxyTry = 0;
+        var tplOverride = null;
 
         var playerDialog = document.getElementById("playerDialog");
         var playerVideo = document.getElementById("playerVideo");
@@ -1004,6 +1008,7 @@
         var playerClose = document.getElementById("playerClose");
 
         function resolveProxyTemplate() {
+            if (tplOverride !== null) return tplOverride;
             var v = playerProxy.value;
             if (v === "__custom__") return playerCustom.value.trim() || null;
             return v || null;
@@ -1145,9 +1150,21 @@
                 playerVideo.play().catch(function () {});
                 return;
             }
-            // HLS
+            // HLS：代理降级链（当前选择 → corsfix → cors.dev → ghfast → 直连），清单失败自动换代理重试
+            var candidates = [];
+            [resolveProxyTemplate(), PROXY_DEFAULT, "https://proxy.cors.dev/{url}", "https://ghfast.top/{url}", ""].forEach(function (t) {
+                if (candidates.indexOf(t) === -1) candidates.push(t);
+            });
+            proxyCandidates = candidates;
+            proxyTry = 0;
+            tplOverride = null;
             playerStatus.textContent = "正在加载 hls.js…";
+            startHls(url);
+        }
+
+        function startHls(url) {
             loadHlsModule().then(function (Hls) {
+                if (currentChannel === null || !playerDialog.open) return; // 弹窗已关闭或已切换
                 if (Hls && Hls.isSupported) {
                     playerHls = new Hls({
                         enableWorker: true,
@@ -1165,13 +1182,34 @@
                     });
                     playerHls.on(Hls.Events.ERROR, function (evt, data) {
                         if (data && data.fatal) {
-                            // 按官方错误恢复流程：mediaError 尝试恢复，其余提示切换代理或线路
+                            // 流时间戳抖动：按官方流程恢复
                             if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-                                try { playerHls.recoverMediaError(); playerStatus.textContent = "正在恢复播放…"; return; } catch (e) {}
+                                try {
+                                    playerHls.recoverMediaError();
+                                    playerStatus.textContent = "正在恢复播放…";
+                                    playerVideo.play().catch(function () {});
+                                    return;
+                                } catch (e) {}
+                            }
+                            // 网络类致命错误：自动切换下一个代理重试
+                            var canFallback = proxyTry + 1 < proxyCandidates.length;
+                            if (canFallback) {
+                                proxyTry++;
+                                tplOverride = proxyCandidates[proxyTry];
+                                var tplName = tplOverride ? (tplOverride.indexOf("corsfix") !== -1 ? "corsfix" : tplOverride.indexOf("cors.dev") !== -1 ? "cors.dev" : tplOverride.indexOf("ghfast") !== -1 ? "ghfast.top" : "自定义") : "直连";
+                                playerStatus.textContent = "连接失败，自动切换代理重试（" + tplName + "，" + (proxyTry + 1) + "/" + proxyCandidates.length + "）…";
+                                var dead = playerHls;
+                                setTimeout(function () {
+                                    try { dead.destroy(); } catch (e) {}
+                                    if (playerHls === dead) playerHls = null;
+                                    startHls(url);
+                                }, 60);
+                                return;
                             }
                             playerStatus.textContent = "播放出错：" + (data.type || "") + " · " + (data.details || "") + "，可尝试切换代理或线路。";
                         } else {
                             playerStatus.textContent = "正在重试…";
+                            if (playerVideo.paused) playerVideo.play().catch(function () {});
                         }
                     });
                     playerHls.loadSource(url);
