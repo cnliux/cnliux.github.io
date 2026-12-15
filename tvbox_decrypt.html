@@ -99,7 +99,7 @@
 <!-- TOP:END -->
 <div class="wrap">
   <h1>TVBox 接口解密</h1>
-  <div class="sub">纯浏览器本地解密：明文 JSON / ** Base64 壳 / 2423 Hex-AES-CBC 壳（与 tvbox_tool.py 同逻辑，数据不出本机）；支持粘贴文本或上传配置文件</div>
+  <div class="sub">纯浏览器本地解密：明文 JSON / ** Base64 壳 / 2423 Hex-AES-CBC 壳（与 tvbox_tool.py 同逻辑，数据不出本机）；支持粘贴文本或上传配置文件；也可接入自建 PHP 解密服务（tvbox_decrypt.php）跨域抓取解密</div>
 
   <div id="msg"></div>
 
@@ -116,6 +116,7 @@
           <option value="" selected>直连</option>
           <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
           <option value="__jsdelivr__">jsDelivr（GitHub 源镜像）</option>
+          <option value="__php__">PHP 解密服务（自建，填地址）</option>
           <option value="__custom__">自定义…</option>
         </select>
         <input type="text" id="customProxy" class="hidden"
@@ -331,16 +332,19 @@ function extractJsonCandidate(t) {
 function parseConfig(raw) {
   var t = String(raw == null ? "" : raw).trim();
   if (!t) throw new Error("内容为空");
-  var clean = sanitizeJson(extractJsonCandidate(t));
-  try {
-    return JSON.parse(clean);
-  } catch (e) {
-    var head = t.replace(/\s+/g, " ").slice(0, 120);
-    if (/^\s*</.test(t) || /<\/(div|html|body|pre)>/i.test(t)) {
-      throw new Error("返回的是网页而不是 JSON（常见原因：链接不是 raw 直链、站点拦截、或代理返回了错误页）。内容开头：" + head);
-    }
-    throw new Error("JSON 语法错误：" + e.message + "；内容开头：" + head);
+  // 先常规提取；失败时先把 // 与块注释整段剥掉再重新提取。
+  // 兼容 JSON 前的说明性 // 注释，以及注释文字里出现的 [ ] { } 干扰括号配平的情况
+  var lastErr = new Error("parse failed");
+  var candidates = [sanitizeJson(extractJsonCandidate(t)),
+                    sanitizeJson(extractJsonCandidate(sanitizeJson(t)))];
+  for (var a = 0; a < candidates.length; a++) {
+    try { return JSON.parse(candidates[a]); } catch (e) { lastErr = e; }
   }
+  var head = t.replace(/\s+/g, " ").slice(0, 120);
+  if (/^\s*</.test(t) || /<\/(div|html|body|pre)>/i.test(t)) {
+    throw new Error("返回的是网页而不是 JSON（常见原因：链接不是 raw 直链、站点拦截、或代理返回了错误页）。内容开头：" + head);
+  }
+  throw new Error("JSON 语法错误：" + lastErr.message + "；内容开头：" + head);
 }
 
 function b64ToBytes(s) {
@@ -488,10 +492,20 @@ $("btnCopy").onclick = function () {
 };
 
 /* ---- 代理选择：自定义输入显隐 + 记住上次选择 ---- */
+var PHP_SERVICE_DEFAULT = "https://186317.22web.org/tvbox_decrypt.php"; // 内置 PHP 解密服务地址
+
 function syncCustomProxy() {
   var custom = $("customProxy");
-  if ($("proxy").value === "__custom__") custom.classList.remove("hidden");
+  var mode = $("proxy").value;
+  if (mode === "__custom__" || mode === "__php__") custom.classList.remove("hidden");
   else custom.classList.add("hidden");
+  custom.placeholder = mode === "__php__"
+    ? "默认已填内置 PHP 解密服务，可改成自建地址"
+    : "如 https://my-proxy.example/?url={url}";
+  if (mode === "__php__" && !custom.value.trim()) {
+    custom.value = PHP_SERVICE_DEFAULT;
+    saveProxyChoice();
+  }
 }
 function saveProxyChoice() {
   try { localStorage.setItem("tvbox_proxy", $("proxy").value); } catch (e) {}
@@ -514,11 +528,17 @@ $("customProxy").oninput = saveProxyChoice;
 
 async function fetchVia(url, proxyTpl) {
   var tpl = proxyTpl;
+  if (tpl === "__php__") {
+    var base = $("customProxy").value.trim();
+    if (!base) throw new Error("请先填写 PHP 解密服务地址（例如 https://your-server.com/tvbox_decrypt.php）");
+    if (!/^https?:\/\//i.test(base)) throw new Error("PHP 服务地址要以 http:// 或 https:// 开头");
+    target = base + (base.indexOf("?") >= 0 ? "&" : "?") + "mode=fetch&url=" + encodeURIComponent(url);
+  } else {
+  var target;
   if (tpl === "__custom__") {
     tpl = $("customProxy").value.trim();
     if (!tpl) throw new Error("请先填写自定义代理模板（用 {url} 占位目标地址，或直接粘贴目标地址）");
   }
-  var target;
   if (tpl === "__jsdelivr__") {
     // raw.githubusercontent.com/{user}/{repo}/{branch}/{path} → cdn.jsdelivr.net/gh/{user}/{repo}@{branch}/{path}
     var m = /^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i.exec(url);
@@ -530,6 +550,7 @@ async function fetchVia(url, proxyTpl) {
     else target = tpl.replace(/\/?$/, "/") + encodeURIComponent(url);      // 路径式前缀，补斜杠后追加
   } else {
     target = url;
+  }
   }
   var ctrl = new AbortController();
   var to = setTimeout(function () { ctrl.abort(); }, 20000);
@@ -579,7 +600,7 @@ $("btnFetch").onclick = async function () {
     msg("err", "拉取失败：" + e.message +
       "\n\n提示：直连只对开放 CORS 的源（GitHub raw / jsDelivr 等）有效；" +
       "GitHub raw 源被墙或不通时选「ghfast.top」或「jsDelivr」（GitHub 源镜像）；" +
-      "其它源可选「自定义」填自己的代理模板（用 {url} 占位）。" +
+      "其它源可选「PHP 解密服务」（填自建 tvbox_decrypt.php 地址，服务端抓取）或「自定义」填自己的代理模板（用 {url} 占位）。" +
       "\n若始终失败，用「方式二」把接口文本粘贴进来（浏览器另开标签页打开接口地址→全选复制）。");
   }
   btn.disabled = false;
