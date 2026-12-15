@@ -417,6 +417,11 @@ function verify(url, text) {
     parseConfig(t);                               // 校验（容错去注释/尾逗号），失败会抛
     return { text: fixRel(url, t), url: url };
   }
+  // 图片格式接口（JPEG/PNG/BMP 内嵌 **Base64）：抽出密文再解壳
+  if (t.indexOf("**") >= 0) {
+    var img = extractFromImage(t);
+    if (img) t = img;
+  }
   for (var n = 0; n < 5; n++) {                   // 最多剥 5 层壳
     var next = null;
     var i = t.indexOf("**");
@@ -518,6 +523,17 @@ $("customProxy").oninput = saveProxyChoice;
   syncCustomProxy();
 })();
 
+// 图片格式接口：JPEG/PNG/BMP 等图片里嵌入 **Base64 配置文本。
+// 找出首个 ** 之后的 Base64（含 = ），遇非 Base64 字符（图片二进制）即截止，返回可解壳的密文。
+function extractFromImage(text) {
+  var i = text.indexOf("**");
+  if (i < 0) return null;
+  var s = text.slice(i + 2);
+  var m = /^[A-Za-z0-9+/=]+/.exec(s);
+  if (!m || m[0].length < 16) return null;
+  return "**" + m[0];
+}
+
 async function fetchVia(url, proxyTpl) {
   var target;
   if (proxyTpl === "__custom__") {
@@ -539,9 +555,17 @@ async function fetchVia(url, proxyTpl) {
   var ctrl = new AbortController();
   var to = setTimeout(function () { ctrl.abort(); }, 20000);
   try {
-    var r = await fetch(target, { signal: ctrl.signal });
+    // 用 TVBox 风格的 UA 抓取：部分源（如饭太硬）对浏览器 UA 返回导航页，对 okhttp/TVBox UA 才返回图片配置
+    var r = await fetch(target, { signal: ctrl.signal, headers: { "User-Agent": "okhttp/4.9.3" } });
     if (!r.ok) throw new Error("HTTP " + r.status + " " + target);
-    return await r.text();
+    var ct = (r.headers.get("content-type") || "").toLowerCase();
+    var text = await r.text();
+    // 图片格式接口：JPEG/PNG/BMP 里嵌入 **Base64 配置，先抽出再交给 verify 解壳
+    if (text.indexOf("**") >= 0 && (ct.indexOf("image/") >= 0 || /^\s*(\u00FF\u00D8\u00FF\u00E0|\u00FF\u00D8\u00FF\u00E1|BM|\u0089PNG)/.test(text))) {
+      var img = extractFromImage(text);
+      if (img) text = img;
+    }
+    return text;
   } catch (e) {
     if (e && e.name === "AbortError") throw new Error("请求超时（20s）：" + target);
     throw e;
