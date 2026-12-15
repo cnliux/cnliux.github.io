@@ -99,7 +99,7 @@
 <!-- TOP:END -->
 <div class="wrap">
   <h1>TVBox 接口解密</h1>
-  <div class="sub">纯浏览器本地解密：明文 JSON / ** Base64 壳 / 2423 Hex-AES-CBC 壳（与 tvbox_tool.py 同逻辑，数据不出本机）；支持粘贴文本或上传配置文件；也可接入自建 PHP 解密服务（tvbox_decrypt.php）跨域抓取解密</div>
+  <div class="sub">纯浏览器本地解密：明文 JSON / ** Base64 壳 / 2423 Hex-AES-CBC 壳（与 tvbox_tool.py 同逻辑，数据不出本机）；支持粘贴文本或上传配置文件</div>
 
   <div id="msg"></div>
 
@@ -116,7 +116,6 @@
           <option value="" selected>直连</option>
           <option value="https://ghfast.top/{url}">ghfast.top（GitHub 源）</option>
           <option value="__jsdelivr__">jsDelivr（GitHub 源镜像）</option>
-          <option value="__php__">PHP 解密服务（自建，填地址）</option>
           <option value="__custom__">自定义…</option>
         </select>
         <input type="text" id="customProxy" class="hidden"
@@ -124,6 +123,7 @@
                title="包含 {url} 会替换为编码后的目标地址；不含则把目标地址追加到末尾">
       </div>
       <div style="flex:0"><button id="btnFetch">获取并解密</button></div>
+      <div style="flex:0"><button id="btnPhp" type="button">PHP 服务在线解密</button></div>
     </div>
   </div>
 
@@ -492,20 +492,12 @@ $("btnCopy").onclick = function () {
 };
 
 /* ---- 代理选择：自定义输入显隐 + 记住上次选择 ---- */
-var PHP_SERVICE_DEFAULT = "https://186317.22web.org/tvbox_decrypt.php"; // 内置 PHP 解密服务地址
 
 function syncCustomProxy() {
   var custom = $("customProxy");
   var mode = $("proxy").value;
-  if (mode === "__custom__" || mode === "__php__") custom.classList.remove("hidden");
+  if (mode === "__custom__") custom.classList.remove("hidden");
   else custom.classList.add("hidden");
-  custom.placeholder = mode === "__php__"
-    ? "默认已填内置 PHP 解密服务，可改成自建地址"
-    : "如 https://my-proxy.example/?url={url}";
-  if (mode === "__php__" && !custom.value.trim()) {
-    custom.value = PHP_SERVICE_DEFAULT;
-    saveProxyChoice();
-  }
 }
 function saveProxyChoice() {
   try { localStorage.setItem("tvbox_proxy", $("proxy").value); } catch (e) {}
@@ -527,30 +519,22 @@ $("customProxy").oninput = saveProxyChoice;
 })();
 
 async function fetchVia(url, proxyTpl) {
-  var tpl = proxyTpl;
-  if (tpl === "__php__") {
-    var base = $("customProxy").value.trim();
-    if (!base) throw new Error("请先填写 PHP 解密服务地址（例如 https://your-server.com/tvbox_decrypt.php）");
-    if (!/^https?:\/\//i.test(base)) throw new Error("PHP 服务地址要以 http:// 或 https:// 开头");
-    target = base + (base.indexOf("?") >= 0 ? "&" : "?") + "mode=fetch&url=" + encodeURIComponent(url);
-  } else {
   var target;
-  if (tpl === "__custom__") {
-    tpl = $("customProxy").value.trim();
-    if (!tpl) throw new Error("请先填写自定义代理模板（用 {url} 占位目标地址，或直接粘贴目标地址）");
+  if (proxyTpl === "__custom__") {
+    proxyTpl = $("customProxy").value.trim();
+    if (!proxyTpl) throw new Error("请先填写自定义代理模板（用 {url} 占位目标地址，或直接粘贴目标地址）");
   }
-  if (tpl === "__jsdelivr__") {
+  if (proxyTpl === "__jsdelivr__") {
     // raw.githubusercontent.com/{user}/{repo}/{branch}/{path} → cdn.jsdelivr.net/gh/{user}/{repo}@{branch}/{path}
     var m = /^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i.exec(url);
     if (!m) throw new Error("jsDelivr 仅支持 GitHub raw 地址（raw.githubusercontent.com/用户/仓库/分支/文件），其它地址请改用直连或自定义代理");
     target = "https://cdn.jsdelivr.net/gh/" + m[1] + "/" + m[2] + "@" + m[3] + "/" + m[4];
-  } else if (tpl) {
-    if (tpl.indexOf("{url}") >= 0) target = tpl.replace("{url}", encodeURIComponent(url));
-    else if (/[=?&]$/.test(tpl)) target = tpl + encodeURIComponent(url);  // 查询参数式前缀（…?url=），不再补斜杠
-    else target = tpl.replace(/\/?$/, "/") + encodeURIComponent(url);      // 路径式前缀，补斜杠后追加
+  } else if (proxyTpl) {
+    if (proxyTpl.indexOf("{url}") >= 0) target = proxyTpl.replace("{url}", encodeURIComponent(url));
+    else if (/[=?&]$/.test(proxyTpl)) target = proxyTpl + encodeURIComponent(url);  // 查询参数式前缀（…?url=），不再补斜杠
+    else target = proxyTpl.replace(/\/?$/, "/") + encodeURIComponent(url);      // 路径式前缀，补斜杠后追加
   } else {
     target = url;
-  }
   }
   var ctrl = new AbortController();
   var to = setTimeout(function () { ctrl.abort(); }, 20000);
@@ -600,10 +584,15 @@ $("btnFetch").onclick = async function () {
     msg("err", "拉取失败：" + e.message +
       "\n\n提示：直连只对开放 CORS 的源（GitHub raw / jsDelivr 等）有效；" +
       "GitHub raw 源被墙或不通时选「ghfast.top」或「jsDelivr」（GitHub 源镜像）；" +
-      "其它源可选「PHP 解密服务」（填自建 tvbox_decrypt.php 地址，服务端抓取）或「自定义」填自己的代理模板（用 {url} 占位）。" +
+      "其它源可选「自定义」填自己的代理模板（用 {url} 占位）。" +
       "\n若始终失败，用「方式二」把接口文本粘贴进来（浏览器另开标签页打开接口地址→全选复制）。");
   }
   btn.disabled = false;
+};
+
+/* ---------- PHP 服务在线解密入口 ---------- */
+$("btnPhp").onclick = function () {
+  window.open("https://186317.22web.org/tvbox_decrypt.php", "_blank");
 };
 
 /* ---------- 方式三：上传配置文件 ---------- */
